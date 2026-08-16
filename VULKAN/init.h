@@ -16,6 +16,30 @@ namespace init {
         VkExtent2D                  extent{};
         VkFormat                    depthFormat = VK_FORMAT_D32_SFLOAT;
     } swap;
+    struct InitData {
+        TextureData    woodTex;
+        TexDescriptors woodDesc;
+        TexPipeline    texPipe{};
+
+        TextureData    burgerTex;
+        TexDescriptors burgerDesc;
+        TexPipeline    burgerPipe{};
+
+        ObjTexMeshData myObj;
+        TextureData    myObjTex;
+        TexDescriptors myObjDesc;
+        TexPipeline    myObjPipe{};
+
+        ObjTexMeshData myObj2;
+        TextureData    myObjTex2;
+        TexDescriptors myObjDesc2;
+        TexPipeline    myObjPipe2{};
+
+        std::function<void()> destroySwap;
+        std::function<void(VkSwapchainKHR)> buildSwap;
+    };
+
+    
 
     static constexpr int WIDTH = 1920;
     static constexpr int HEIGHT = 1080;
@@ -914,7 +938,66 @@ namespace init {
 
         return static_cast<float>(fov);
     }
-    
+    inline bool initialization(InitData& out) {
+        // extensions() ve surface oluþturma + cihaz/komut havuzu/vertex oluþturma
+        extensions();
+
+        if (!SDL_Vulkan_CreateSurface(window, instance, nullptr, &surface)) {
+            fprintf(stderr, "SDL_Vulkan_CreateSurface: %s\n", SDL_GetError());
+            return false;
+        }
+
+        PhysicalDevice(instance);
+        logicalDevice();
+        commandPool();
+
+        vertexCreate(device, physDev, cmdPool, graphicsQueue);
+
+        out.destroySwap = [&]() {
+            destroySwapCall(device);
+            };
+
+        out.woodTex = load_texture(device, physDev, cmdPool, graphicsQueue, "assets/box.png");
+        out.woodDesc = create_tex_descriptors(device, out.woodTex);
+
+        out.burgerTex = load_texture(device, physDev, cmdPool, graphicsQueue, "assets/textures/material_baseColor.png");
+        out.burgerDesc = create_tex_descriptors(device, out.burgerTex);
+
+        out.myObj = load_obj_textured("assets/Ladder.obj");
+        out.myObjTex = out.myObj.diffuseTexPath.empty()
+            ? out.woodTex
+            : load_texture(device, physDev, cmdPool, graphicsQueue, out.myObj.diffuseTexPath.c_str());
+        out.myObjDesc = create_tex_descriptors(device, out.myObjTex);
+
+        out.myObj2 = load_obj_textured("assets/Grass_Block.obj");
+        out.myObjTex2 = out.myObj2.diffuseTexPath.empty()
+            ? out.woodTex
+            : load_texture(device, physDev, cmdPool, graphicsQueue, out.myObj2.diffuseTexPath.c_str());
+        out.myObjDesc2 = create_tex_descriptors(device, out.myObjTex2);
+
+        out.buildSwap = [&](VkSwapchainKHR old) {
+            callBuildSwap(device, physDev, surface, swap, graphicsFamily, presentFamily, old);
+
+            if (out.texPipe.pipeline) destroy_tex_pipeline(device, out.texPipe);
+            out.texPipe = build_tex_pipeline(device, swap.renderPass, swap.extent, out.woodDesc.layout);
+
+            if (out.burgerPipe.pipeline) destroy_tex_pipeline(device, out.burgerPipe);
+            out.burgerPipe = build_tex_pipeline(device, swap.renderPass, swap.extent, out.burgerDesc.layout);
+
+            if (out.myObjPipe.pipeline) destroy_tex_pipeline(device, out.myObjPipe);
+            out.myObjPipe = build_tex_pipeline(device, swap.renderPass, swap.extent, out.myObjDesc.layout);
+
+            if (out.myObjPipe2.pipeline) destroy_tex_pipeline(device, out.myObjPipe2);
+            out.myObjPipe2 = build_tex_pipeline(device, swap.renderPass, swap.extent, out.myObjDesc2.layout);
+            };
+
+        out.buildSwap(VK_NULL_HANDLE);
+
+        frameSync(cmdPool);
+        initImGui(window);
+
+        return true;
+    }
     
     void Submit(Frame& f, uint32_t imgIdx) {
         // Submit

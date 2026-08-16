@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <iostream>
 #include <array>
-
+#include <functional>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -200,102 +200,8 @@ namespace app {
     }
 	int run() {
         if (initSDL() != 42) return 1;
-
-
-        extensions();
-
-
-
-        if (!SDL_Vulkan_CreateSurface(window, instance, nullptr, &surface)) {
-            fprintf(stderr, "SDL_Vulkan_CreateSurface: %s\n", SDL_GetError());
-            return 1;
-        }
-
-        // ------------------------------------------------------------------
-        // Physical device — pick first that supports graphics + present
-        // ------------------------------------------------------------------
-        PhysicalDevice(instance);
-        // ------------------------------------------------------------------
-        // Logical device
-        // ------------------------------------------------------------------
-        logicalDevice();
-
-        // ------------------------------------------------------------------
-        // Command pool
-        // ------------------------------------------------------------------
-        commandPool();
-
-
-
-        // ------------------------------------------------------------------
-        // Vertex & index buffers
-        // ------------------------------------------------------------------
-
-        vertexCreate(device, physDev, cmdPool, graphicsQueue);
-
-
-        // ------------------------------------------------------------------
-        // Helper lambda: build / rebuild swapchain + pipeline
-        // (called on init and on resize)
-        // ------------------------------------------------------------------
-        auto destroySwap = [&]() {
-            destroySwapCall(device);
-            };
-        TextureData    woodTex = load_texture(device, physDev, cmdPool, graphicsQueue, "assets/box.png");
-        TexDescriptors woodDesc = create_tex_descriptors(device, woodTex);
-        TexPipeline    texPipe{};
-        TextureData    burgerTex = load_texture(device, physDev, cmdPool, graphicsQueue, "assets/textures/material_baseColor.png");
-        TexDescriptors burgerDesc = create_tex_descriptors(device, burgerTex);
-        TexPipeline    burgerPipe{};
-        // Load geometry + resolve texture path
-        ObjTexMeshData myObj = load_obj_textured("assets/Ladder.obj");
-
-        // Load the texture (fall back to woodTex if no MTL)
-        TextureData myObjTex = myObj.diffuseTexPath.empty()
-            ? woodTex
-            : load_texture(device, physDev, cmdPool, graphicsQueue,
-                myObj.diffuseTexPath.c_str());
-
-        TexDescriptors myObjDesc = create_tex_descriptors(device, myObjTex);
-        TexPipeline    myObjPipe{};
-        ObjTexMeshData myObj2 = load_obj_textured("assets/Grass_Block.obj");
-
-        // Load the texture (fall back to woodTex if no MTL)
-        TextureData myObjTex2 = myObj2.diffuseTexPath.empty()
-            ? woodTex
-            : load_texture(device, physDev, cmdPool, graphicsQueue,
-                myObj2.diffuseTexPath.c_str());
-
-        TexDescriptors myObjDesc2 = create_tex_descriptors(device, myObjTex2);
-        TexPipeline    myObjPipe2{};
-
-        auto buildSwap = [&](VkSwapchainKHR old) {
-            callBuildSwap(device, physDev, surface, swap, graphicsFamily, presentFamily, old);
-            if (texPipe.pipeline) destroy_tex_pipeline(device, texPipe);   // <- add
-            texPipe = build_tex_pipeline(device, swap.renderPass,           // <- add
-                swap.extent, woodDesc.layout);                     // <- add
-            if (burgerPipe.pipeline) destroy_tex_pipeline(device, burgerPipe);
-            burgerPipe = build_tex_pipeline(device, swap.renderPass, swap.extent, burgerDesc.layout);
-            if (myObjPipe.pipeline) destroy_tex_pipeline(device, myObjPipe);
-            myObjPipe = build_tex_pipeline(device, swap.renderPass,
-                swap.extent, myObjDesc.layout);
-            if (myObjPipe2.pipeline) destroy_tex_pipeline(device, myObjPipe2);
-            myObjPipe2 = build_tex_pipeline(device, swap.renderPass,
-                swap.extent, myObjDesc2.layout);
-            };
-
-        buildSwap(VK_NULL_HANDLE);
-
-
-
-
-
-        //printf("done\n"); fflush(stdout);
-        // ------------------------------------------------------------------
-        // Per-frame sync objects + command buffers
-        // ------------------------------------------------------------------
-        frameSync(cmdPool);
-        initImGui(window);
+        InitData initData;
+        if (!initialization(initData)) return 1;
 
 
 
@@ -791,7 +697,7 @@ namespace app {
                     vkDestroyPipelineLayout(device, swap.pipelineLayout, nullptr);
                     vkDestroyRenderPass(device, swap.renderPass, nullptr);
                     swap = {};
-                    buildSwap(old);
+                    initData.buildSwap(old);
                 }
             }
 
@@ -1467,9 +1373,9 @@ namespace app {
             rpbi.pClearValues = clears;
 
             vkCmdBeginRenderPass(f.cb, &rpbi, VK_SUBPASS_CONTENTS_INLINE);
-            vkCmdBindPipeline(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS, texPipe.pipeline);
+            vkCmdBindPipeline(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS, initData.texPipe.pipeline);
             vkCmdBindDescriptorSets(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS,
-                texPipe.layout, 0, 1, &woodDesc.set, 0, nullptr);
+                initData.texPipe.layout, 0, 1, &initData.woodDesc.set, 0, nullptr);
 
             VkDeviceSize off2 = 0;
             vkCmdBindVertexBuffers(f.cb, 0, 1, &texVBuf, &off2);
@@ -1533,7 +1439,7 @@ namespace app {
 
                 vkCmdPushConstants(
                     f.cb,
-                    texPipe.layout,
+                    initData.texPipe.layout,
                     VK_SHADER_STAGE_VERTEX_BIT,
                     0,
                     sizeof(Mat4),
@@ -1552,9 +1458,9 @@ namespace app {
                 ++i;
             }
 
-            vkCmdBindPipeline(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS, burgerPipe.pipeline);
+            vkCmdBindPipeline(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS, initData.burgerPipe.pipeline);
             vkCmdBindDescriptorSets(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS,
-                burgerPipe.layout, 0, 1, &burgerDesc.set, 0, nullptr);
+                initData.burgerPipe.layout, 0, 1, &initData.burgerDesc.set, 0, nullptr);
 
             VkDeviceSize offBurger = 0;
             vkCmdBindVertexBuffers(f.cb, 0, 1, &texVBuf2, &offBurger);
@@ -1648,7 +1554,7 @@ namespace app {
                         )
                     );
                
-                vkCmdPushConstants(f.cb, burgerPipe.layout,
+                vkCmdPushConstants(f.cb, initData.burgerPipe.layout,
                     VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(Mat4), &mvp01);
                 vkCmdDrawIndexed(f.cb, burgerIndexCount, 1, 0, 0, 0);
             }
@@ -1657,21 +1563,21 @@ namespace app {
             //vkCmdPushConstants(f.cb, burgerPipe.layout,
             //    VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(Mat4), &burgerMvp);
             //vkCmdDrawIndexed(f.cb, burgerIndexCount, 1, 0, 0, 0);
-            vkCmdBindPipeline(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS, myObjPipe.pipeline);
+            vkCmdBindPipeline(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS, initData.myObjPipe.pipeline);
             vkCmdBindDescriptorSets(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS,
-                myObjPipe.layout, 0, 1, &myObjDesc.set, 0, nullptr);
+                initData.myObjPipe.layout, 0, 1, &initData.myObjDesc.set, 0, nullptr);
             VkDeviceSize offreal = 0;
             vkCmdBindVertexBuffers(f.cb, 0, 1, &objVBuf, &offreal);
             vkCmdBindIndexBuffer(f.cb, objIBuf, 0, VK_INDEX_TYPE_UINT16);
 
             Mat4 myObjModel = mat4_mul(mat4_mul(mat4_translate(5.f, 0.f, 20.f), mat4_mul(mat4_rotate_y(radians(90)), mat4_rotate_z(radians(-20)))), mat4_scale(10.f, 33.f, 10.f));
             Mat4 myObjMvp = mat4_mul(proj, mat4_mul(view, myObjModel)); //48.8f
-            vkCmdPushConstants(f.cb, myObjPipe.layout,
+            vkCmdPushConstants(f.cb, initData.myObjPipe.layout,
                 VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(Mat4), &myObjMvp);
-            vkCmdDrawIndexed(f.cb, (uint32_t)myObj.mesh.indices.size(), 1, 0, 0, 0);
-            vkCmdBindPipeline(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS, myObjPipe2.pipeline);
+            vkCmdDrawIndexed(f.cb, (uint32_t)initData.myObj.mesh.indices.size(), 1, 0, 0, 0);
+            vkCmdBindPipeline(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS, initData.myObjPipe2.pipeline);
             vkCmdBindDescriptorSets(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS,
-                myObjPipe2.layout, 0, 1, &myObjDesc2.set, 0, nullptr);
+                initData.myObjPipe2.layout, 0, 1, &initData.myObjDesc2.set, 0, nullptr);
             VkDeviceSize offreal3 = 0;
             vkCmdBindVertexBuffers(f.cb, 0, 1, &objVBuf2, &offreal3);
             vkCmdBindIndexBuffer(f.cb, objIBuf2, 0, VK_INDEX_TYPE_UINT16);
@@ -1704,7 +1610,7 @@ namespace app {
 
                         vkCmdPushConstants(
                             f.cb,
-                            myObjPipe2.layout,
+                            initData.myObjPipe2.layout,
                             VK_SHADER_STAGE_VERTEX_BIT,
                             0,
                             sizeof(Mat4),
@@ -1712,7 +1618,7 @@ namespace app {
 
                         vkCmdDrawIndexed(
                             f.cb,
-                            (uint32_t)myObj2.mesh.indices.size(),
+                            (uint32_t)initData.myObj2.mesh.indices.size(),
                             1,
                             0,
                             0,
@@ -2000,7 +1906,7 @@ namespace app {
                 ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoBackground);
 
             ImGui::Image(
-                (ImTextureID)woodDesc.set,
+                (ImTextureID)initData.woodDesc.set,
                 ImVec2(256, 256)
             );
 
@@ -2108,11 +2014,11 @@ namespace app {
         };
         CleanupPhysics(cleanupCtx);
 		projectileTimers.clear();
-        destroySwap();
+        initData.destroySwap();
 
-        destroy_tex_pipeline(device, texPipe);
-        destroy_tex_descriptors(device, woodDesc);
-        destroy_texture(device, woodTex);
+        destroy_tex_pipeline(device, initData.texPipe);
+        destroy_tex_descriptors(device, initData.woodDesc);
+        destroy_texture(device, initData.woodTex);
         cleanup(device);
         CleanupAudio(audioDevice, explosionData);
         cleanupImGui();
