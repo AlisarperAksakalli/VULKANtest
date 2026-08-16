@@ -1,0 +1,26 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <ItemDefinitionGroup>
+
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+    </ClCompile>
+
+    <Link>
+      <AdditionalLibraryDirectories>
+		  C:\SDLProject\bullet3-master\out\build\x64-Release\lib;
+		  
+		  %(AdditionalLibraryDirectories)
+	  </AdditionalLibraryDirectories>
+
+      <AdditionalDependencies>
+		  BulletDynamics_RelWithDebugInfo.lib;
+		  BulletCollision_RelWithDebugInfo.lib;
+		  LinearMath_RelWithDebugInfo.lib;
+		  %(AdditionalDependencies)
+	  </AdditionalDependencies>
+    </Link>
+
+  </ItemDefinitionGroup>
+
+</Project>

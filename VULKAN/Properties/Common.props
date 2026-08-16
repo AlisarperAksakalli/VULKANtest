@@ -1,0 +1,37 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+	<ItemDefinitionGroup>
+
+		<ClCompile>
+			<AdditionalIncludeDirectories>
+				C:\VulkanSDK\1.4.341.1\Include;
+				C:\SDLProject\bullet3-master\src;
+				C:\SDLProject\SDL-main\SDL-main\include;
+				%(AdditionalIncludeDirectories)
+			</AdditionalIncludeDirectories>
+
+			<PreprocessorDefinitions>
+				SDL_STATIC_BUILD=1;
+				%(PreprocessorDefinitions)
+			</PreprocessorDefinitions>
+		</ClCompile>
+
+		<Link>
+			<AdditionalLibraryDirectories>
+				C:\VulkanSDK\1.4.341.1\Lib;
+				C:\SDLProject\SDL-main\SDL-main\out\build\x64-Release;
+				%(AdditionalLibraryDirectories)
+			</AdditionalLibraryDirectories>
+
+			<AdditionalDependencies>
+				vulkan-1.lib;
+				SDL3-static.lib;
+				winmm.lib;
+				Version.lib;
+				%(AdditionalDependencies)
+			</AdditionalDependencies>
+		</Link>
+
+	</ItemDefinitionGroup>
+
+</Project>
