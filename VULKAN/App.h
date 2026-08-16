@@ -920,7 +920,7 @@ namespace app {
                     btScalar dist2 = (posA - posB).length2();
                     if (dist2 < 5.0f * 5.0f && currentDamageCooldown >= damageCooldown) {
                         currentDamageCooldown = 0.f;
-                        health -= 20.f;
+                        health -= static_cast<float>(random_int(15, 30));
                         if (health <= 0.f) {
                             if (healingPotions > 0 && random_int(1, 2) == 2) {
                                 healingPotions -= 1;
@@ -1026,7 +1026,7 @@ namespace app {
                             wallCubesToRemove.push_back(proj);
                             if (currentDamageCooldown >= damageCooldown) {
                                 currentDamageCooldown = 0.f;
-                                health -= 30.f;
+                                health -= static_cast<float>(random_int(15, 45));
                                 if(health <= 0.f) {
                                     if (healingPotions > 0) {
                                         healingPotions -= 1;
@@ -1113,10 +1113,11 @@ namespace app {
                                             btScalar impulse = maxImpulse * falloff;
                                             btVector3 result = btVector3(direction.x() * impulse, static_cast<btScalar>(0.5) * impulse, direction.z() * impulse);
                                             it->knockbackTime = 1.f;
+                                            pathfind::DamageEnemy(world, *it, static_cast<float>((random_int(200, 600) / 10))* falloff);
                                             it->body->applyCentralImpulse(result);
                                         }
 
-                                        pathfind::DamageEnemy(world, *it, static_cast<float>(random_int(100, 300) / 10));
+                                        
                                         if (healingPotions < 3 && random_int(1, 2) == 1 && it->health <= 0) {
                                             healingPotions += 1;
                                         }
@@ -1175,7 +1176,9 @@ namespace app {
                                 //cube.cubeBody->activate(true);
                                 playerBody->applyCentralImpulse(result);
                                 stunTimer = 1.f;
+                                health -= static_cast<float>((random_int(200, 600) / 10) * falloff);
                             }
+							
                         }
                             
 
