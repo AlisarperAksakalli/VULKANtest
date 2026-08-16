@@ -277,3 +277,63 @@ else {
     }
     
 }*/
+ // --- Enemy ---
+ 
+
+
+ //vkCmdBindVertexBuffers(f.cb, 0, 1, &aBuf, &off);   // bind once
+ //vkCmdBindIndexBuffer(f.cb, dBuf, 0, VK_INDEX_TYPE_UINT16);
+
+ //float horizontalOffset2 = 15.5f * 0.01f;
+ //float verticalOffset2 = (2.5f * (stamina * 100 / 10000)) * 0.01f;
+ //Mat4 model42 = mat4_mul(
+ //    mat4_translate(
+ //        position.x + dirX * 0.125f - right.x * horizontalOffset2 + up.x * verticalOffset2,
+ //        position.y + dirY * 0.125f - right.y * horizontalOffset2 + up.y * verticalOffset2,
+ //        position.z + dirZ * 0.125f - right.z * horizontalOffset2 + up.z * verticalOffset2
+ //    ),
+ //    mat4_mul(
+ //        mat4_mul(
+ //            mat4_rotate_y(yaw),
+ //            mat4_rotate_x(-pitch)
+ //        ),
+ //        mat4_scale(0.01f, stamina / 1000, 0.0001f)
+ //    )
+ //);
+
+ //// MVP matrix as you had it
+ //Mat4 mvp52 = mat4_mul(proj, mat4_mul(view, model42));
+
+ //// Push constants & draw (your exact code)
+ //vkCmdPushConstants(f.cb, swap.pipelineLayout,
+ //    VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(Mat4), &mvp52);
+ //vkCmdDrawIndexed(f.cb, INDEX_COUNT, 1, 0, 0, 0);
+ // cut treeee
+ //vkCmdBindVertexBuffers(f.cb, 0, 1, &aBuf2, &off);   // bind once
+ //vkCmdBindIndexBuffer(f.cb, dBuf2, 0, VK_INDEX_TYPE_UINT16);
+ //float horizontalOffset = -15.5f * 0.01f;
+ //if (health < 0) {
+ //    health = 0;
+ //}
+ //float verticalOffset = (2.5f * (health * 100 / 10000)) * 0.01f;
+ //Mat4 model4 = mat4_mul(
+ //    mat4_translate(
+ //        position.x + dirX * 0.125f - right.x * horizontalOffset + up.x * verticalOffset,
+ //        position.y + dirY * 0.125f - right.y * horizontalOffset + up.y * verticalOffset,
+ //        position.z + dirZ * 0.125f - right.z * horizontalOffset + up.z * verticalOffset
+ //    ),
+ //    mat4_mul(
+ //        mat4_mul(
+ //            mat4_rotate_y(yaw),
+ //            mat4_rotate_x(-pitch)
+ //        ),
+ //        mat4_scale(0.01f, health / 1000, 0.0001f)
+ //    )
+ //);
+ //// MVP matrix as you had it
+ //Mat4 mvp5 = mat4_mul(proj, mat4_mul(view, model4));
+
+ //// Push constants & draw (your exact code)
+ //vkCmdPushConstants(f.cb, swap.pipelineLayout,
+ //    VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(Mat4), &mvp5);
+ //vkCmdDrawIndexed(f.cb, INDEX_COUNT, 1, 0, 0, 0);
