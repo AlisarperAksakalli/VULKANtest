@@ -306,13 +306,11 @@ namespace app {
         SDL_AudioStream* stream =
             SDL_CreateAudioStream(&wavSpec, nullptr);
 
-        SDL_AudioStream* stream2 =
-            SDL_CreateAudioStream(&wavSpec2, nullptr);
+        
 
 
         // Bind both streams to the SAME device
         SDL_BindAudioStream(audioDevice, stream);
-        SDL_BindAudioStream(audioDevice, stream2);
         physicsCubes.push_back({ { 0,10,0 },btQuaternion(0,0,0,1),{ 1.f,1.f,1.f },1.f });
         physicsCubes.push_back({ { 0,20,0 },btQuaternion(0,0,0,1),{ 1.f,1.f,1.f },1.f });
         physicsCubes.push_back({ { 0,5,10 },btQuaternion(0,0,0,1),{ 1.f,1.f,1.f },1.f });
@@ -1242,10 +1240,7 @@ namespace app {
             }
             if (lastHealth != health) {
                 if (lastHealth > health) {
-                    SDL_PutAudioStreamData(stream2,
-                        wavData2,
-                        wavLen2);
-                    SDL_FlushAudioStream(stream2);
+					PlayExplosion(playingSounds, audioDevice, wavSpec2, wavData2, wavLen2);
                 }
                 lastHealth = health;
 
@@ -1938,12 +1933,11 @@ namespace app {
         // Cleanup
         // ------------------------------------------------------------------
         SDL_free(wavData);
-        SDL_free(wavData2);
         SDL_DestroyAudioStream(stream);
-        SDL_DestroyAudioStream(stream2);
 		
 		expEffects.clear();
         CleanupAudio(audioDevice, explosionData);
+        CleanupAudio(audioDevice, wavData2);
         waitIdle(device);
 
         for(auto it = enemies.begin(); it != enemies.end(); ++it) {
