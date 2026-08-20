@@ -322,6 +322,8 @@ namespace app {
         Vec3 position = { 0,8,-3.5f };
         float health = 100.f;
 		int healingPotions = 3;
+		float parryTime = 0.f;
+		float parryCooldown = 15.f;
         float lastHealth = health;
         PerlinNoise perlin(random_int(-10000, 10000));
         float yaw = 0.f;
@@ -559,6 +561,10 @@ namespace app {
                 if (ev.type == SDL_EVENT_KEY_DOWN && ev.key.key == SDLK_Z) {
                     canEnemyRespawn = !canEnemyRespawn;
                 }
+                if (ev.type == SDL_EVENT_KEY_DOWN && ev.key.key == SDLK_B && parryCooldown >= 15.f) {
+                    parryTime = 1.f;
+                    parryCooldown = -1.f;
+                }
                 if (ev.type == SDL_EVENT_KEY_DOWN && ev.key.key == SDLK_F && ammo < 10 && ammo != 0 && health > 0) {
 					currentCooldown = 0.f;
                     ammo = 0;
@@ -660,8 +666,8 @@ namespace app {
                 if (ev.type == SDL_EVENT_KEY_DOWN &&
                     ev.key.key == SDLK_E && healingPotions > 0 && health < 100.f && health > 0.f) {
 					healingPotions--;
-                    health += 20.f;
-					stamina += 35.f;
+                    health += static_cast<float>(random_int(15, 30));
+					stamina += static_cast<float>(random_int(20, 35));
 					if (health > 100.f) health = 100.f;
                 }
                 if (ev.type == SDL_EVENT_KEY_DOWN &&
@@ -775,7 +781,7 @@ namespace app {
                 }
             }
 
-            if (stamina == 0) {
+            if (stamina == 0 || parryTime > 0.f) {
                 speed = 0.015f; // drastically reduce speed when stamina is depleted
             }
 
@@ -800,6 +806,19 @@ namespace app {
             }
             else {
                 playerBody->setLinearVelocity(finalVel);
+            }
+            if (parryTime > 0.f) {
+                parryTime -= deltaTime;
+            }
+            else {
+				parryTime = 0.f;
+            }
+            
+            if(parryCooldown < 15.f) {
+                parryCooldown += deltaTime;
+			}
+            else {
+				parryCooldown = 15.f;
             }
             
             btTransform t5;
@@ -918,7 +937,10 @@ namespace app {
                     btScalar dist2 = (posA - posB).length2();
                     if (dist2 < 5.0f * 5.0f && currentDamageCooldown >= damageCooldown) {
                         currentDamageCooldown = 0.f;
-                        health -= static_cast<float>(random_int(15, 30));
+                        if (parryTime <= 0.f) {
+                            health -= static_cast<float>(random_int(15, 30));
+                        }
+                        
                         if (health <= 0.f) {
                             if (healingPotions > 0 && random_int(1, 2) == 2) {
                                 healingPotions -= 1;
@@ -1024,7 +1046,10 @@ namespace app {
                             wallCubesToRemove.push_back(proj);
                             if (currentDamageCooldown >= damageCooldown) {
                                 currentDamageCooldown = 0.f;
-                                health -= static_cast<float>(random_int(15, 45));
+                                if (parryTime <= 0.f) {
+                                    health -= static_cast<float>(random_int(15, 45));
+                                }
+                                
                                 if(health <= 0.f) {
                                     if (healingPotions > 0) {
                                         healingPotions -= 1;
@@ -1174,7 +1199,10 @@ namespace app {
                                 //cube.cubeBody->activate(true);
                                 playerBody->applyCentralImpulse(result);
                                 stunTimer = 1.f;
-                                health -= static_cast<float>((random_int(200, 600) / 10) * falloff);
+                                if (parryTime <= 0.f) {
+                                    health -= static_cast<float>((random_int(200, 600) / 10) * falloff);
+                                }
+                                
                             }
 							
                         }
@@ -1877,6 +1905,33 @@ namespace app {
                 ImGui::PushFont(bigFont);
                 ImGui::TextColored(ImVec4(1, 0, 0, 1), "YOU DIED");
                 ImGui::PopFont();
+            }
+
+            ImGui::End();
+            ImGui::SetNextWindowPos(ImVec2((float)swap.extent.width / 2, (float)swap.extent.height / 1.25f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+            ImGui::SetNextWindowBgAlpha(0.0f);
+            ImGui::Begin("Parry", nullptr,
+                ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs |
+                ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav |
+                ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoBackground
+            );
+            ImGui::PopFont();
+            if (parryTime > 0.f) {
+                ImGui::PushFont(bigFont);
+                ImGui::TextColored(ImVec4(0, 1, 1, 1), "PARRYING...");
+                ImGui::PopFont();
+            }
+            else {
+                if(parryCooldown < 15.f) {
+                    ImGui::PushFont(bigFont);
+                    ImGui::TextColored(ImVec4(1, 1, 0, 1), "PARRY COOLDOWN: %.0f/15", parryCooldown);
+                    ImGui::PopFont();
+				}
+                else {
+                    ImGui::PushFont(bigFont);
+                    ImGui::TextColored(ImVec4(0, 1, 0, 1), "PARRY READY");
+					ImGui::PopFont();
+                }
             }
 
             ImGui::End();
