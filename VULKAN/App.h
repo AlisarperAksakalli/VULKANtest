@@ -454,7 +454,8 @@ namespace app {
 		enemies.push_back(enemy5);
         pathfind::Enemy enemy6 = pathfind::SpawnEnemy(world, Vec3{ 15.f, 8.f, 15.f });
         enemy6.canThrow = true;         // enable the ability
-        enemy6.throwInterval = 5.0f;   // throw every 3 seconds (already default)
+        enemy6.throwInterval = 5.0f;   // throw every 5 seconds
+        enemy6.isTnt = true;
         enemy6.moveSpeed = 8.0f;
         enemies.push_back(enemy6);
         bool isDead = false;
@@ -922,7 +923,13 @@ namespace app {
                         proj->setActivationState(DISABLE_DEACTIVATION);
                         proj->setCcdMotionThreshold(1e-7f);   // Enable CCD
                         proj->setCcdSweptSphereRadius(0.2f);  // Approximate radius of the object
-                        proj->setUserPointer((void*)(uintptr_t)4);
+                        if (!enemy->isTnt) {
+                            proj->setUserPointer((void*)(uintptr_t)4);
+                        }
+                        else {
+							proj->setUserPointer((void*)(uintptr_t)5);
+                        }
+                        
                         world->addRigidBody(proj);
                         pc.cubeBody = proj;
                         cubeBodies.push_back(proj);
@@ -1183,7 +1190,7 @@ namespace app {
                             btVector3 direction = playerBodyPos - pos;
                             btScalar distance = direction.length();
 
-                            if (distance > 0.001f && distance <= 20.0f)
+                            if (distance > 0.001f && distance <= 20.0f && health > 0)
                             {
                                 direction /= distance;
 
@@ -1201,6 +1208,11 @@ namespace app {
                                 stunTimer = 1.f;
                                 if (parryTime <= 0.f) {
                                     health -= static_cast<float>((random_int(200, 600) / 10) * falloff);
+                                }
+                                if (health <= 0.f) {
+                                    if (healingPotions > 0 && random_int(1, 2) == 2) {
+                                        healingPotions -= 1;
+                                    }
                                 }
                                 
                             }
@@ -1413,6 +1425,7 @@ namespace app {
             for (size_t i = 0; i < physicsCubes.size(); )
             {
                 auto& pc = physicsCubes[i];
+                
 
                 btTransform trans;
                 pc.cubeBody->getMotionState()->getWorldTransform(trans);
@@ -1452,38 +1465,83 @@ namespace app {
                         continue;
                     }
                 }
+                if (pc.cubeBody->getUserPointer() != (void*)(uintptr_t)5) {
+                    Mat4 rotation = mat4_from_quaternion(rot);
 
-                Mat4 rotation = mat4_from_quaternion(rot);
+                    Mat4 model =
+                        mat4_mul(
+                            mat4_translate(pos.x(), pos.y(), pos.z()),
+                            mat4_mul(mat4_scale(pc.shape.x, pc.shape.y, pc.shape.z), rotation)
+                        );
 
-                Mat4 model =
-                    mat4_mul(
-                        mat4_translate(pos.x(), pos.y(), pos.z()),
-                        mat4_mul(mat4_scale(pc.shape.x, pc.shape.y, pc.shape.z), rotation)
+                    Mat4 mvpTex = mat4_mul(vp, model);
+
+                    vkCmdPushConstants(
+                        f.cb,
+                        initData.texPipe.layout,
+                        VK_SHADER_STAGE_VERTEX_BIT,
+                        0,
+                        sizeof(Mat4),
+                        &mvpTex
                     );
 
-                Mat4 mvpTex = mat4_mul(vp, model);
+                    vkCmdDrawIndexed(
+                        f.cb,
+                        TEX_INDEX_COUNT,
+                        1,
+                        0,
+                        0,
+                        0
+                    );
 
-                vkCmdPushConstants(
-                    f.cb,
-                    initData.texPipe.layout,
-                    VK_SHADER_STAGE_VERTEX_BIT,
-                    0,
-                    sizeof(Mat4),
-                    &mvpTex
-                );
+                }
+                ++i;
+                
+            }
+            vkCmdBindPipeline(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS, initData.myObjPipe3.pipeline);
+            vkCmdBindDescriptorSets(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS,
+                initData.myObjPipe3.layout, 0, 1, &initData.myObjDesc3.set, 0, nullptr);
+            for (size_t i = 0; i < physicsCubes.size(); )
+            {
+                auto& pc = physicsCubes[i];
+                btTransform trans;
+                pc.cubeBody->getMotionState()->getWorldTransform(trans);
 
-                vkCmdDrawIndexed(
-                    f.cb,
-                    TEX_INDEX_COUNT,
-                    1,
-                    0,
-                    0,
-                    0
-                );
+                btVector3 pos = trans.getOrigin();
+                btQuaternion rot = trans.getRotation();
+                if (pc.cubeBody->getUserPointer() == (void*)(uintptr_t)5) {
+                    Mat4 rotation = mat4_from_quaternion(rot);
 
+                    Mat4 model =
+                        mat4_mul(
+                            mat4_translate(pos.x(), pos.y(), pos.z()),
+                            mat4_mul(mat4_scale(pc.shape.x, pc.shape.y, pc.shape.z), rotation)
+                        );
+
+                    Mat4 mvpTex = mat4_mul(vp, model);
+
+                    vkCmdPushConstants(
+                        f.cb,
+                        initData.myObjPipe3.layout,
+                        VK_SHADER_STAGE_VERTEX_BIT,
+                        0,
+                        sizeof(Mat4),
+                        &mvpTex
+                    );
+
+                    vkCmdDrawIndexed(
+                        f.cb,
+                        TEX_INDEX_COUNT,
+                        1,
+                        0,
+                        0,
+                        0
+                    );
+
+                    
+                }
                 ++i;
             }
-
             vkCmdBindPipeline(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS, initData.burgerPipe.pipeline);
             vkCmdBindDescriptorSets(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS,
                 initData.burgerPipe.layout, 0, 1, &initData.burgerDesc.set, 0, nullptr);

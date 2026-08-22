@@ -35,6 +35,11 @@ namespace init {
         TexDescriptors myObjDesc2;
         TexPipeline    myObjPipe2{};
 
+        ObjTexMeshData myObj3;
+        TextureData    myObjTex3;
+        TexDescriptors myObjDesc3;
+        TexPipeline    myObjPipe3{};
+
         std::function<void()> destroySwap;
         std::function<void(VkSwapchainKHR)> buildSwap;
     };
@@ -959,7 +964,8 @@ namespace init {
 
         out.woodTex = load_texture(device, physDev, cmdPool, graphicsQueue, "assets/box.png");
         out.woodDesc = create_tex_descriptors(device, out.woodTex);
-
+        out.myObjTex3 = load_texture(device, physDev, cmdPool, graphicsQueue, "assets/tnt.png");
+        out.myObjDesc3 = create_tex_descriptors(device, out.myObjTex3);
         out.burgerTex = load_texture(device, physDev, cmdPool, graphicsQueue, "assets/textures/material_baseColor.png");
         out.burgerDesc = create_tex_descriptors(device, out.burgerTex);
 
@@ -989,6 +995,9 @@ namespace init {
 
             if (out.myObjPipe2.pipeline) destroy_tex_pipeline(device, out.myObjPipe2);
             out.myObjPipe2 = build_tex_pipeline(device, swap.renderPass, swap.extent, out.myObjDesc2.layout);
+
+            if (out.myObjPipe3.pipeline) destroy_tex_pipeline(device, out.myObjPipe3);
+            out.myObjPipe3 = build_tex_pipeline(device, swap.renderPass, swap.extent, out.myObjDesc3.layout);
             };
 
         out.buildSwap(VK_NULL_HANDLE);

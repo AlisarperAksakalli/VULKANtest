@@ -207,6 +207,7 @@ namespace pathfind {
         // Set to true by UpdateEnemyAI when the throw timer fires.
         // main.cpp reads this, spawns the cube into physicsCubes, then resets it.
         bool  throwReady = false;
+		bool isTnt = false;
     };
 
     inline Enemy SpawnEnemy(btDiscreteDynamicsWorld* world, Vec3 startPos) {
