@@ -13,6 +13,19 @@ struct Vec3 {
     float y = 0;
     float z = 0;
 };
+struct Vec4 {
+    float x, y, z, w;
+};
+
+static Vec4 mat4_mul_vec4(const Mat4& m, float x, float y, float z, float w)
+{
+    return {
+        m.m[0] * x + m.m[4] * y + m.m[8] * z + m.m[12] * w,
+        m.m[1] * x + m.m[5] * y + m.m[9] * z + m.m[13] * w,
+        m.m[2] * x + m.m[6] * y + m.m[10] * z + m.m[14] * w,
+        m.m[3] * x + m.m[7] * y + m.m[11] * z + m.m[15] * w
+    };
+}
 
 static float radians(float deg) { return deg * (3.14159265f / 180.f); }
 static Mat4 mat4_identity() {

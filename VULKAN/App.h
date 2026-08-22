@@ -230,7 +230,7 @@ namespace app {
 		float stunTimer = 0.f;
 		bool animationWait = false;
         bool runAnimationTimeOnce = false;
-        float staminaRegenDelay = 3.0f; // seconds after sprinting stops before regen starts
+        float staminaRegenDelay = 2.0f; // seconds after sprinting stops before regen starts
         float currentStaminaRegenDelay = staminaRegenDelay;
         bool running = true;
         bool hasJumped = false;
@@ -772,7 +772,7 @@ namespace app {
                         stamina = 100.f;
                     }
                     else if (currentStaminaRegenDelay > staminaRegenDelay && stamina < 100) {
-                        stamina += deltaTime * 12.5f;
+                        stamina += deltaTime * 13.f;
                     }
                     else {
                         currentStaminaRegenDelay += deltaTime;
@@ -1866,6 +1866,74 @@ namespace app {
             ImGui::PopStyleColor();
 
             ImGui::End();
+            
+            for(auto enemy = enemies.begin(); enemy != enemies.end(); ++enemy) {
+                if(enemy->alive) {
+                    Mat4 viewProjection = mat4_mul(proj, view);
+
+                    Vec4 clip = mat4_mul_vec4(
+                        viewProjection,
+                        enemy->position.x,
+                        enemy->position.y + 3.f,
+                        enemy->position.z,
+                        1.0f
+                    );
+
+
+                    Vec3 ndc = {
+                        clip.x / clip.w,
+                        clip.y / clip.w,
+                        clip.z / clip.w
+                    };
+
+                    float screenX =
+                        (ndc.x * 0.5f + 0.5f) * swap.extent.width;
+
+                    float screenY =
+                        (ndc.y * 0.5f + 0.5f) * swap.extent.height;
+                    btVector3 btFrom(enemy->position.x, enemy->position.y + 2.f, enemy->position.z);
+                    btVector3 btTo(position.x, position.y, position.z);
+
+                    btCollisionWorld::ClosestRayResultCallback cb(btFrom, btTo);
+                    world->rayTest(btFrom, btTo, cb);
+
+                    // Hit something - only clear if it's the player capsule itself
+                    const btCollisionObject* hit = cb.m_collisionObject;
+                    if ((clip.w > 0.0f) && cb.hasHit() && (hit == playerBody || hit == ragdollBody || hit == enemy->body)) {
+                        int hp = static_cast<int>(std::round(enemy->health));
+
+                        std::string text = "HP: " + std::to_string(hp);
+
+                        ImVec2 textSize = ImGui::CalcTextSize(text.c_str());
+
+                        ImVec2 textPos(
+                            screenX - textSize.x * 0.5f,
+                            screenY - textSize.y
+                        );
+                        ImU32 healthColor;
+
+                        if (enemy->health > 75.f) {
+                            healthColor = IM_COL32(26, 204, 26, 255);
+                        }
+                        else if (enemy->health > 50.f) {
+                            healthColor = IM_COL32(204, 204, 26, 255);
+                        }
+                        else if (enemy->health > 25.f) {
+                            healthColor = IM_COL32(204, 128, 26, 255);
+                        }
+                        else {
+                            healthColor = IM_COL32(204, 26, 26, 255);
+                        }
+
+                        ImGui::GetForegroundDrawList()->AddText(
+                            textPos,
+                            healthColor,
+                            text.c_str()
+                        );
+                    }
+                }
+			}
+            
             ImGui::SetNextWindowPos(ImVec2(10, 700), ImGuiCond_Always);
             ImGui::Begin("Image Example", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs |
                 ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav |
