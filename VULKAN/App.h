@@ -930,7 +930,7 @@ namespace app {
                             proj->setUserPointer((void*)(uintptr_t)4);
                         }
                         else {
-							proj->setUserPointer((void*)(uintptr_t)5);
+							proj->setUserPointer((void*)(uintptr_t)6);
                         }
                         
                         world->addRigidBody(proj);
@@ -1044,10 +1044,10 @@ namespace app {
                             enemyBody = const_cast<btCollisionObject*>(obA);
                             break;
                         }
-                        if (idA == 5) {
+                        if (idA == 5 || idA == 6) {
                             wallCubesToRemove.push_back(obA);
                         }
-                        else if (idB == 5) {
+                        else if (idB == 5 || idB == 6) {
                             wallCubesToRemove.push_back(obB);
                         }
                         if ((idA == 4 && idB ==1) ||
@@ -1085,7 +1085,7 @@ namespace app {
 						btVector3 pos = bodyToRemove->getWorldTransform().getOrigin();
                         // Projectiles (ID 4) always get removed on contact.
                         // Wall cubes (ID 3) only count if they were moving fast enough.
-                        bool shouldRemove = vel.length2() > 125.f || (objId == 5); //(objId == 4) || 
+                        bool shouldRemove = vel.length2() > 125.f || (objId == 5) || (objId == 6); //(objId == 4) || 
                         if (!shouldRemove) break;
 
                         world->removeRigidBody(bodyToRemove);
@@ -1115,7 +1115,7 @@ namespace app {
                             
                             
                         }
-                        else if (objId == 5) {
+                        else if (objId == 5 || objId == 6) {
 							expEffects.push_back({ Vec3(pos.x(), pos.y(), pos.z()),Vec3(1.f, 1.f, 1.f), 0.f });
 							PlayExplosion(playingSounds, audioDevice, explosionSpec, explosionData, explosionLen);
                             for (auto it = enemies.begin(); it != enemies.end(); ++it) {
@@ -1212,7 +1212,7 @@ namespace app {
                                 if (parryTime <= 0.f) {
                                     health -= static_cast<float>((random_int(200, 600) / 10) * falloff);
                                 }
-                                if (health <= 0.f) {
+                                if (health <= 0.f && objId == 6) {
                                     if (healingPotions > 0 && random_int(1, 2) == 2) {
                                         healingPotions -= 1;
                                     }
@@ -1468,7 +1468,7 @@ namespace app {
                         continue;
                     }
                 }
-                if (pc.cubeBody->getUserPointer() != (void*)(uintptr_t)5) {
+                if (pc.cubeBody->getUserPointer() != (void*)(uintptr_t)5 && pc.cubeBody->getUserPointer() != (void*)(uintptr_t)6) {
                     Mat4 rotation = mat4_from_quaternion(rot);
 
                     Mat4 model =
@@ -1512,7 +1512,7 @@ namespace app {
 
                 btVector3 pos = trans.getOrigin();
                 btQuaternion rot = trans.getRotation();
-                if (pc.cubeBody->getUserPointer() == (void*)(uintptr_t)5) {
+                if (pc.cubeBody->getUserPointer() == (void*)(uintptr_t)5 || pc.cubeBody->getUserPointer() == (void*)(uintptr_t)6) {
                     Mat4 rotation = mat4_from_quaternion(rot);
 
                     Mat4 model =
