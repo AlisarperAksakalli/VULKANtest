@@ -1852,18 +1852,7 @@ namespace app {
             ImGui::PushFont(bigFont);
             ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1), "Ammo: %d", ammo);
             ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1), "Healing Potions: %d", healingPotions);
-            if(explosive) {
-                ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1), "Explosive: On");
-            }
-            else {
-                ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1), "Explosive: Off");
-			}
-            if (canEnemyRespawn) {
-                ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1), "Enemy Respawn: On");
-            }
-            else {
-                ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1), "Enemy Respawn: Off");
-            }
+            ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1), canEnemyRespawn ? "Enemy Respawn: On" : "Enemy Respawn: Off");
 			ImGui::PopFont();
             ImGui::End();
             float healthPercent =
@@ -1991,6 +1980,19 @@ namespace app {
                             healthColor,
                             text.c_str()
                         );
+                        float iconWidth = 32.0f;
+                        float iconHeight = 32.0f;
+
+                        ImVec2 iconPos(
+                            screenX - iconWidth * 0.5f,
+                            screenY - iconHeight - textSize.y // stack above the HP text, adjust as needed
+                        );
+                        ImGui::GetForegroundDrawList()->AddImage(
+                            !enemy->isTnt ? (ImTextureID)initData.woodDesc.set : (ImTextureID)initData.myObjDesc3.set,
+                            iconPos,
+                            ImVec2(iconPos.x + iconWidth, iconPos.y + iconHeight)
+                        );
+                        
                     }
                 }
 			}
@@ -2001,8 +2003,8 @@ namespace app {
                 ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoBackground);
 
             ImGui::Image(
-                (ImTextureID)initData.woodDesc.set,
-                ImVec2(256, 256)
+                !explosive ? (ImTextureID)initData.woodDesc.set : (ImTextureID)initData.myObjDesc3.set,
+                ImVec2(225, 225)
             );
 
             ImGui::End();
