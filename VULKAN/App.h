@@ -890,6 +890,9 @@ namespace app {
                         if (len > 0.0001f) { dx /= len; dy /= len; dz /= len; }
 
                         float offset = 1.5f;
+                        if(enemy->isTnt) {
+                            offset = 2.5f;
+						}
                         Vec3 spawnPos = {
                             enemy->position.x + dx * offset,
                             enemy->position.y + dy * offset,
