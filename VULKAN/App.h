@@ -1993,10 +1993,68 @@ namespace app {
                             ImVec2(iconPos.x + iconWidth, iconPos.y + iconHeight)
                         );
                         
+                        
                     }
                 }
 			}
-            
+            Mat4 viewProjection = mat4_mul(proj, view);
+
+            Vec4 clip = mat4_mul_vec4(
+                viewProjection,
+                0,
+                0.0f,
+                0.0f,
+                1.0f
+            );
+
+
+            Vec3 ndc = {
+                clip.x / clip.w,
+                clip.y / clip.w,
+                clip.z / clip.w
+            };
+
+            float screenX =
+                (ndc.x * 0.5f + 0.5f) * swap.extent.width;
+
+            float screenY =
+                (ndc.y * 0.5f + 0.5f) * swap.extent.height;
+            float worldWidth = 1.0f;   
+            float worldHeight = 1.0f;  
+            float sizeScale = static_cast<float>(swap.extent.height); 
+
+            float minPixels = 1.0f;    
+            float maxPixels = 10000000.0f;    
+
+            float distanceFactor = sizeScale / clip.w;
+
+            float iconWidth = worldWidth * distanceFactor;
+            float iconHeight = worldHeight * distanceFactor;
+
+            // Clamp while preserving aspect ratio: scale both axes by whichever
+            // one would've been clamped first.
+            if (iconWidth < minPixels || iconHeight < minPixels) {
+                float clampScale = std::max(minPixels / iconWidth, minPixels / iconHeight);
+                iconWidth *= clampScale;
+                iconHeight *= clampScale;
+            }
+            if (iconWidth > maxPixels || iconHeight > maxPixels) {
+                float clampScale = std::min(maxPixels / iconWidth, maxPixels / iconHeight);
+                iconWidth *= clampScale;
+                iconHeight *= clampScale;
+            }
+
+            float padding = 4.0f;
+            ImVec2 iconPos(
+                screenX - iconWidth * 0.5f,
+                screenY - iconHeight - padding
+            );
+
+            ImGui::GetForegroundDrawList()->AddImage(
+                (ImTextureID)initData.woodDesc.set,
+                iconPos,
+                ImVec2(iconPos.x + iconWidth, iconPos.y + iconHeight)
+            );
             ImGui::SetNextWindowPos(ImVec2(10, 700), ImGuiCond_Always);
             ImGui::Begin("Image Example", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs |
                 ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav |
