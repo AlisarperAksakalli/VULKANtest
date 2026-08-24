@@ -1917,144 +1917,7 @@ namespace app {
 
             ImGui::End();
             
-            for(auto enemy = enemies.begin(); enemy != enemies.end(); ++enemy) {
-                if(enemy->alive) {
-                    Mat4 viewProjection = mat4_mul(proj, view);
-
-                    Vec4 clip = mat4_mul_vec4(
-                        viewProjection,
-                        enemy->position.x,
-                        enemy->position.y + 3.f,
-                        enemy->position.z,
-                        1.0f
-                    );
-
-
-                    Vec3 ndc = {
-                        clip.x / clip.w,
-                        clip.y / clip.w,
-                        clip.z / clip.w
-                    };
-
-                    float screenX =
-                        (ndc.x * 0.5f + 0.5f) * swap.extent.width;
-
-                    float screenY =
-                        (ndc.y * 0.5f + 0.5f) * swap.extent.height;
-                    btVector3 btFrom(enemy->position.x, enemy->position.y + 2.f, enemy->position.z);
-                    btVector3 btTo(position.x, position.y, position.z);
-
-                    btCollisionWorld::ClosestRayResultCallback cb(btFrom, btTo);
-                    world->rayTest(btFrom, btTo, cb);
-
-                    // Hit something - only clear if it's the player capsule itself
-                    const btCollisionObject* hit = cb.m_collisionObject;
-                    if ((clip.w > 0.0f) && cb.hasHit() && (hit == playerBody || hit == ragdollBody || hit == enemy->body)) {
-                        int hp = static_cast<int>(std::round(enemy->health));
-
-                        std::string text = "HP: " + std::to_string(hp);
-
-                        ImVec2 textSize = ImGui::CalcTextSize(text.c_str());
-
-                        ImVec2 textPos(
-                            screenX - textSize.x * 0.5f,
-                            screenY - textSize.y
-                        );
-                        ImU32 healthColor;
-
-                        if (enemy->health > 75.f) {
-                            healthColor = IM_COL32(26, 204, 26, 255);
-                        }
-                        else if (enemy->health > 50.f) {
-                            healthColor = IM_COL32(204, 204, 26, 255);
-                        }
-                        else if (enemy->health > 25.f) {
-                            healthColor = IM_COL32(204, 128, 26, 255);
-                        }
-                        else {
-                            healthColor = IM_COL32(204, 26, 26, 255);
-                        }
-
-                        ImGui::GetForegroundDrawList()->AddText(
-                            textPos,
-                            healthColor,
-                            text.c_str()
-                        );
-                        float iconWidth = 32.0f;
-                        float iconHeight = 32.0f;
-
-                        ImVec2 iconPos(
-                            screenX - iconWidth * 0.5f,
-                            screenY - iconHeight - textSize.y // stack above the HP text, adjust as needed
-                        );
-                        ImGui::GetForegroundDrawList()->AddImage(
-                            !enemy->isTnt ? (ImTextureID)initData.woodDesc.set : (ImTextureID)initData.myObjDesc3.set,
-                            iconPos,
-                            ImVec2(iconPos.x + iconWidth, iconPos.y + iconHeight)
-                        );
-                        
-                        
-                    }
-                }
-			}
-            Mat4 viewProjection = mat4_mul(proj, view);
-
-            Vec4 clip = mat4_mul_vec4(
-                viewProjection,
-                0,
-                0.0f,
-                0.0f,
-                1.0f
-            );
-
-
-            Vec3 ndc = {
-                clip.x / clip.w,
-                clip.y / clip.w,
-                clip.z / clip.w
-            };
-
-            float screenX =
-                (ndc.x * 0.5f + 0.5f) * swap.extent.width;
-
-            float screenY =
-                (ndc.y * 0.5f + 0.5f) * swap.extent.height;
-            float worldWidth = 1.0f;   
-            float worldHeight = 1.0f;  
-            float sizeScale = static_cast<float>(swap.extent.height); 
-
-            float minPixels = 1.0f;    
-            float maxPixels = 10000000.0f;    
-
-            float distanceFactor = sizeScale / clip.w;
-
-            float iconWidth = worldWidth * distanceFactor;
-            float iconHeight = worldHeight * distanceFactor;
-
-            // Clamp while preserving aspect ratio: scale both axes by whichever
-            // one would've been clamped first.
-            if (iconWidth < minPixels || iconHeight < minPixels) {
-                float clampScale = std::max(minPixels / iconWidth, minPixels / iconHeight);
-                iconWidth *= clampScale;
-                iconHeight *= clampScale;
-            }
-            if (iconWidth > maxPixels || iconHeight > maxPixels) {
-                float clampScale = std::min(maxPixels / iconWidth, maxPixels / iconHeight);
-                iconWidth *= clampScale;
-                iconHeight *= clampScale;
-            }
-
-            float padding = 4.0f;
-            ImVec2 iconPos(
-                screenX - iconWidth * 0.5f,
-                screenY - iconHeight - padding
-            );
-
-            ImGui::GetForegroundDrawList()->AddImage(
-                (ImTextureID)initData.woodDesc.set,
-                iconPos,
-                ImVec2(iconPos.x + iconWidth, iconPos.y + iconHeight)
-            );
+            
             ImGui::SetNextWindowPos(ImVec2(10, 700), ImGuiCond_Always);
             ImGui::Begin("Image Example", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs |
                 ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav |
@@ -2124,6 +1987,144 @@ namespace app {
             }
 
             ImGui::End();
+            for (auto enemy = enemies.begin(); enemy != enemies.end(); ++enemy) {
+                if (enemy->alive) {
+                    Mat4 viewProjection = mat4_mul(proj, view);
+
+                    Vec4 clip = mat4_mul_vec4(
+                        viewProjection,
+                        enemy->position.x,
+                        enemy->position.y + 3.f,
+                        enemy->position.z,
+                        1.0f
+                    );
+
+
+                    Vec3 ndc = {
+                        clip.x / clip.w,
+                        clip.y / clip.w,
+                        clip.z / clip.w
+                    };
+
+                    float screenX =
+                        (ndc.x * 0.5f + 0.5f) * swap.extent.width;
+
+                    float screenY =
+                        (ndc.y * 0.5f + 0.5f) * swap.extent.height;
+                    btVector3 btFrom(enemy->position.x, enemy->position.y + 2.f, enemy->position.z);
+                    btVector3 btTo(position.x, position.y, position.z);
+
+                    btCollisionWorld::ClosestRayResultCallback cb(btFrom, btTo);
+                    world->rayTest(btFrom, btTo, cb);
+
+                    // Hit something - only clear if it's the player capsule itself
+                    const btCollisionObject* hit = cb.m_collisionObject;
+                    if ((clip.w > 0.0f) && cb.hasHit() && (hit == playerBody || hit == ragdollBody || hit == enemy->body)) {
+                        int hp = static_cast<int>(std::round(enemy->health));
+
+                        std::string text = "HP: " + std::to_string(hp);
+
+                        ImVec2 textSize = ImGui::CalcTextSize(text.c_str());
+
+                        ImVec2 textPos(
+                            screenX - textSize.x * 0.5f,
+                            screenY - textSize.y
+                        );
+                        ImU32 healthColor;
+
+                        if (enemy->health > 75.f) {
+                            healthColor = IM_COL32(26, 204, 26, 255);
+                        }
+                        else if (enemy->health > 50.f) {
+                            healthColor = IM_COL32(204, 204, 26, 255);
+                        }
+                        else if (enemy->health > 25.f) {
+                            healthColor = IM_COL32(204, 128, 26, 255);
+                        }
+                        else {
+                            healthColor = IM_COL32(204, 26, 26, 255);
+                        }
+
+                        ImGui::GetForegroundDrawList()->AddText(
+                            textPos,
+                            healthColor,
+                            text.c_str()
+                        );
+                        float iconWidth = 32.0f;
+                        float iconHeight = 32.0f;
+
+                        ImVec2 iconPos(
+                            screenX - iconWidth * 0.5f,
+                            screenY - iconHeight - textSize.y // stack above the HP text, adjust as needed
+                        );
+                        ImGui::GetBackgroundDrawList()->AddImage(
+                            !enemy->isTnt ? (ImTextureID)initData.woodDesc.set : (ImTextureID)initData.myObjDesc3.set,
+                            iconPos,
+                            ImVec2(iconPos.x + iconWidth, iconPos.y + iconHeight)
+                        );
+
+
+                    }
+                }
+            }
+            Mat4 viewProjection = mat4_mul(proj, view);
+
+            Vec4 clip = mat4_mul_vec4(
+                viewProjection,
+                0,
+                0.0f,
+                0.0f,
+                1.0f
+            );
+
+
+            Vec3 ndc = {
+                clip.x / clip.w,
+                clip.y / clip.w,
+                clip.z / clip.w
+            };
+
+            float screenX =
+                (ndc.x * 0.5f + 0.5f) * swap.extent.width;
+
+            float screenY =
+                (ndc.y * 0.5f + 0.5f) * swap.extent.height;
+            float worldWidth = 1.0f;
+            float worldHeight = 1.0f;
+            float sizeScale = static_cast<float>(swap.extent.height);
+
+            float minPixels = 1.0f;
+            float maxPixels = 10000000.0f;
+
+            float distanceFactor = sizeScale / clip.w;
+
+            float iconWidth = worldWidth * distanceFactor;
+            float iconHeight = worldHeight * distanceFactor;
+
+            // Clamp while preserving aspect ratio: scale both axes by whichever
+            // one would've been clamped first.
+            if (iconWidth < minPixels || iconHeight < minPixels) {
+                float clampScale = std::max(minPixels / iconWidth, minPixels / iconHeight);
+                iconWidth *= clampScale;
+                iconHeight *= clampScale;
+            }
+            if (iconWidth > maxPixels || iconHeight > maxPixels) {
+                float clampScale = std::min(maxPixels / iconWidth, maxPixels / iconHeight);
+                iconWidth *= clampScale;
+                iconHeight *= clampScale;
+            }
+
+            float padding = 4.0f;
+            ImVec2 iconPos(
+                screenX - iconWidth * 0.5f,
+                screenY - iconHeight - padding
+            );
+
+            ImGui::GetBackgroundDrawList()->AddImage(
+                (ImTextureID)initData.woodDesc.set,
+                iconPos,
+                ImVec2(iconPos.x + iconWidth, iconPos.y + iconHeight)
+            );
 
             ImGui::Render();
             ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), f.cb);
