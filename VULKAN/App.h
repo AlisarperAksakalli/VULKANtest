@@ -2119,12 +2119,14 @@ namespace app {
                 screenX - iconWidth * 0.5f,
                 screenY - iconHeight - padding
             );
-
-            ImGui::GetBackgroundDrawList()->AddImage(
-                (ImTextureID)initData.woodDesc.set,
-                iconPos,
-                ImVec2(iconPos.x + iconWidth, iconPos.y + iconHeight)
-            );
+            if ((clip.w > 0.0f)) {
+                ImGui::GetBackgroundDrawList()->AddImage(
+                    (ImTextureID)initData.woodDesc.set,
+                    iconPos,
+                    ImVec2(iconPos.x + iconWidth, iconPos.y + iconHeight)
+                );
+            }
+            
 
             ImGui::Render();
             ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), f.cb);
