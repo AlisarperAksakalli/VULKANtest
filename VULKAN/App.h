@@ -1645,6 +1645,54 @@ namespace app {
                     VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(Mat4), &mvp01);
                 vkCmdDrawIndexed(f.cb, burgerIndexCount, 1, 0, 0, 0);
             }
+            for (auto it = enemies.begin(); it != enemies.end(); ++it) {
+                btTransform t01;
+				it->body->getMotionState()->getWorldTransform(t01);
+                btVector3 positions = t01.getOrigin();
+                if (it->alive) {
+                    float cosPitch = cos(it->pitch);
+                    float sinPitch = sin(it->pitch);
+                    float cosYaw = cos(it->yaw);
+                    float sinYaw = sin(it->yaw);
+
+                    btVector3 direction(
+                        sinYaw * cosPitch,
+                        sinPitch,
+                        cosYaw * cosPitch
+                    );
+
+                    direction.normalize();
+                    float leftX = -direction.z();
+                    float leftZ = direction.x();
+
+                    Mat4 modelMat2 = mat4_translate(
+                        positions.x() + direction.x() * 0.6f + leftX * 0.8f,
+                        positions.y() + 0.6f,
+                        positions.z() + direction.z() * 0.6f + leftZ * 0.8f
+                    ); // place it in world
+                    Mat4 weaponRotation = mat4_mul(
+                        mat4_rotate_y(it->yaw + radians(90)),
+                        mat4_rotate_z(0)
+                    );
+                    Mat4 model =
+                        mat4_mul(
+                            weaponRotation,
+                            mat4_scale(0.05f, 0.05f, 0.05f)
+                        );
+
+                    Mat4 mvp01 =
+                        mat4_mul(
+                            proj,
+                            mat4_mul(
+                                mat4_mul(view, modelMat2),
+                                model
+                            )
+                        );
+                    vkCmdPushConstants(f.cb, initData.burgerPipe.layout,
+                        VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(Mat4), &mvp01);
+                    vkCmdDrawIndexed(f.cb, burgerIndexCount, 1, 0, 0, 0);
+				}
+            }
             //Mat4 burgerModel = mat4_mul(mat4_translate(0.f, -3.f, 10.f), mat4_scale(1.f, 1.f, 1.f));  // place it wherever you like
             //Mat4 burgerMvp = mat4_mul(proj, mat4_mul(view, burgerModel));
             //vkCmdPushConstants(f.cb, burgerPipe.layout,
@@ -2045,7 +2093,7 @@ namespace app {
                             healthColor = IM_COL32(204, 26, 26, 255);
                         }
 
-                        ImGui::GetForegroundDrawList()->AddText(
+                        ImGui::GetBackgroundDrawList()->AddText(
                             textPos,
                             healthColor,
                             text.c_str()
