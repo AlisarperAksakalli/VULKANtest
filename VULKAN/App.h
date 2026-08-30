@@ -562,7 +562,7 @@ namespace app {
                 if (ev.type == SDL_EVENT_KEY_DOWN && ev.key.key == SDLK_Z) {
                     canEnemyRespawn = !canEnemyRespawn;
                 }
-                if (ev.type == SDL_EVENT_KEY_DOWN && ev.key.key == SDLK_B && parryCooldown >= 15.f) {
+                if (ev.type == SDL_EVENT_KEY_DOWN && ev.key.key == SDLK_B && parryCooldown >= 15.f && stunTimer <= 0.f) {
                     parryTime = 1.f;
                     parryCooldown = -1.f;
                 }
@@ -877,7 +877,7 @@ namespace app {
                 if (enemy->alive) {
                     pathfind::UpdateEnemyAI((*enemy), position, playerBody, deltaTime, world);
                 }
-                if (enemy->alive && enemy->throwReady) {
+                if (enemy->alive && enemy->throwReady && enemy->knockbackTime <= 0.f) {
 
                     bool los = HasLineOfSight(world, enemy->body, playerBody, enemy->position, position);
                     if (los) {
@@ -941,7 +941,7 @@ namespace app {
 
 
                 }
-                if (enemy->alive) {
+                if (enemy->alive && enemy->knockbackTime <= 0.f) {
                     btVector3 posA = playerBody->getWorldTransform().getOrigin();
                     btVector3 posB = enemy->body->getWorldTransform().getOrigin();
                     btScalar dist2 = (posA - posB).length2();
@@ -1059,7 +1059,7 @@ namespace app {
                                 if (parryTime <= 0.f) {
                                     health -= static_cast<float>(random_int(15, 45));
                                 }
-                                
+                                stunTimer += 0.5f;
                                 if(health <= 0.f) {
                                     if (healingPotions > 0) {
                                         healingPotions -= 1;
@@ -1101,11 +1101,13 @@ namespace app {
                                     if (criticalHitChance <= 30) {
                                         std::cout << "Critical hit!" << std::endl;
                                         pathfind::DamageEnemy(world, *enemy, static_cast<float>(random_int(100, 400) / 10));
+                                        enemy->knockbackTime += 0.30f;
                                     }
                                     else {
                                         pathfind::DamageEnemy(world, *enemy, static_cast<float>(random_int(50, 150) / 10));
+                                        enemy->knockbackTime += 0.15f;
                                     }
-
+                                    
                                     if (healingPotions < 3 && random_int(1, 2) == 1 && enemy->health <= 0) {
                                         healingPotions += 1;
                                     }
@@ -1145,7 +1147,7 @@ namespace app {
 
                                             btScalar impulse = maxImpulse * falloff;
                                             btVector3 result = btVector3(direction.x() * impulse, static_cast<btScalar>(0.5) * impulse, direction.z() * impulse);
-                                            it->knockbackTime = 1.f;
+                                            it->knockbackTime += falloff + 0.5f;
                                             pathfind::DamageEnemy(world, *it, static_cast<float>((random_int(200, 600) / 10))* falloff);
                                             it->body->applyCentralImpulse(result);
                                         }
@@ -1208,7 +1210,7 @@ namespace app {
 
                                 //cube.cubeBody->activate(true);
                                 playerBody->applyCentralImpulse(result);
-                                stunTimer = 1.f;
+                                stunTimer += falloff + 0.5f;
                                 if (parryTime <= 0.f) {
                                     health -= static_cast<float>((random_int(200, 600) / 10) * falloff);
                                 }
@@ -1289,7 +1291,7 @@ namespace app {
 
 
             }
-            if (buttons & SDL_BUTTON_MASK(SDL_BUTTON_LEFT) && currentCooldown >= cooldown && !isDead && ammo > 0 && animationTime >= 1.0f) {
+            if (buttons & SDL_BUTTON_MASK(SDL_BUTTON_LEFT) && currentCooldown >= cooldown && !isDead && ammo > 0 && animationTime >= 1.0f && stunTimer <= 0.f) {
                 animationWait = false;
                 float dirX = cosf(pitch) * sinf(yaw);
                 float dirY = sinf(pitch);
