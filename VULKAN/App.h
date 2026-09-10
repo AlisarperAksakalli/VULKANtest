@@ -947,7 +947,7 @@ namespace app {
                     btScalar dist2 = (posA - posB).length2();
                     if (dist2 < 5.0f * 5.0f && currentDamageCooldown >= damageCooldown) {
                         currentDamageCooldown = 0.f;
-                        if (parryTime <= 0.f) {
+                        if (parryTime <= 0.f && invincibilityTimer >= 1.f) {
                             health -= static_cast<float>(random_int(15, 30));
                         }
                         
@@ -1056,7 +1056,7 @@ namespace app {
                             wallCubesToRemove.push_back(proj);
                             if (currentDamageCooldown >= damageCooldown) {
                                 currentDamageCooldown = 0.f;
-                                if (parryTime <= 0.f) {
+                                if (parryTime <= 0.f && invincibilityTimer >= 1.f) {
                                     health -= static_cast<float>(random_int(15, 45));
                                 }
                                 stunTimer += 0.5f;
@@ -1211,7 +1211,7 @@ namespace app {
                                 //cube.cubeBody->activate(true);
                                 playerBody->applyCentralImpulse(result);
                                 stunTimer += falloff + 0.5f;
-                                if (parryTime <= 0.f) {
+                                if (parryTime <= 0.f && invincibilityTimer >= 1.f) {
                                     health -= static_cast<float>((random_int(200, 600) / 10) * falloff);
                                 }
                                 if (health <= 0.f && objId == 6) {
