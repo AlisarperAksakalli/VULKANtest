@@ -149,7 +149,39 @@ namespace init {
         }
         sci.preTransform = caps.currentTransform;
         sci.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
-        sci.presentMode = VK_PRESENT_MODE_FIFO_KHR;
+        //sci.presentMode = VK_PRESENT_MODE_FIFO_KHR;
+        uint32_t presentModeCount = 0;
+
+        vkGetPhysicalDeviceSurfacePresentModesKHR(
+            physDev,
+            surface,
+            &presentModeCount,
+            nullptr
+        );
+
+        std::vector<VkPresentModeKHR> presentModes(presentModeCount);
+
+        vkGetPhysicalDeviceSurfacePresentModesKHR(
+            physDev,
+            surface,
+            &presentModeCount,
+            presentModes.data()
+        );
+
+        bool mailboxSupported = false;
+
+        for (VkPresentModeKHR mode : presentModes)
+        {
+            if (mode == VK_PRESENT_MODE_MAILBOX_KHR)
+            {
+                mailboxSupported = true;
+                break;
+            }
+        }
+        if (mailboxSupported)
+            sci.presentMode = VK_PRESENT_MODE_MAILBOX_KHR;
+        else
+            sci.presentMode = VK_PRESENT_MODE_FIFO_KHR;
         sci.clipped = VK_TRUE;
         sci.oldSwapchain = old;
         VK_CHECK(vkCreateSwapchainKHR(device, &sci, nullptr, &swap.swapchain));
