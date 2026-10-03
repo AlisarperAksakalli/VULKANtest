@@ -1551,8 +1551,7 @@ namespace app {
             vkCmdBindDescriptorSets(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS,
                 initData.burgerPipe.layout, 0, 1, &initData.burgerDesc.set, 0, nullptr);
 
-            VkDeviceSize offBurger = 0;
-            vkCmdBindVertexBuffers(f.cb, 0, 1, &texVBuf2, &offBurger);
+            vkCmdBindVertexBuffers(f.cb, 0, 1, &texVBuf2, &off2);
             vkCmdBindIndexBuffer(f.cb, texIBuf2, 0, VK_INDEX_TYPE_UINT16);
             if (!isDead) {
                 float horizontalOffset5 = -65.5f * 0.01f; //&& ammo > 0
@@ -1703,8 +1702,7 @@ namespace app {
             vkCmdBindPipeline(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS, initData.myObjPipe.pipeline);
             vkCmdBindDescriptorSets(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS,
                 initData.myObjPipe.layout, 0, 1, &initData.myObjDesc.set, 0, nullptr);
-            VkDeviceSize offreal = 0;
-            vkCmdBindVertexBuffers(f.cb, 0, 1, &objVBuf, &offreal);
+            vkCmdBindVertexBuffers(f.cb, 0, 1, &objVBuf, &off2);
             vkCmdBindIndexBuffer(f.cb, objIBuf, 0, VK_INDEX_TYPE_UINT16);
 
             Mat4 myObjModel = mat4_mul(mat4_mul(mat4_translate(5.f, 0.f, 20.f), mat4_mul(mat4_rotate_y(radians(90)), mat4_rotate_z(radians(-20)))), mat4_scale(10.f, 33.f, 10.f));
@@ -1715,8 +1713,7 @@ namespace app {
             vkCmdBindPipeline(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS, initData.myObjPipe2.pipeline);
             vkCmdBindDescriptorSets(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS,
                 initData.myObjPipe2.layout, 0, 1, &initData.myObjDesc2.set, 0, nullptr);
-            VkDeviceSize offreal3 = 0;
-            vkCmdBindVertexBuffers(f.cb, 0, 1, &objVBuf2, &offreal3);
+            vkCmdBindVertexBuffers(f.cb, 0, 1, &objVBuf2, &off2);
             vkCmdBindIndexBuffer(f.cb, objIBuf2, 0, VK_INDEX_TYPE_UINT16);
 
             
@@ -1765,8 +1762,7 @@ namespace app {
             }
             vkCmdBindPipeline(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS, swap.pipeline);
 
-            VkDeviceSize off = 0;
-            vkCmdBindVertexBuffers(f.cb, 0, 1, &vBuf, &off);   // bind once
+            vkCmdBindVertexBuffers(f.cb, 0, 1, &vBuf, &off2);   // bind once
             vkCmdBindIndexBuffer(f.cb, iBuf, 0, VK_INDEX_TYPE_UINT16);
 
             // --- Cube 1: center, rotating ---
@@ -1830,7 +1826,7 @@ namespace app {
            
 
 
-            vkCmdBindVertexBuffers(f.cb, 0, 1, &eBuf, &off);   // bind once
+            vkCmdBindVertexBuffers(f.cb, 0, 1, &eBuf, &off2);   // bind once
             vkCmdBindIndexBuffer(f.cb, bBuf, 0, VK_INDEX_TYPE_UINT16);
 
 
@@ -1843,7 +1839,7 @@ namespace app {
             vkCmdPushConstants(f.cb, swap.pipelineLayout,
                 VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(Mat4), &mvp4);
             vkCmdDrawIndexed(f.cb, INDEX_COUNT, 1, 0, 0, 0);
-            vkCmdBindVertexBuffers(f.cb, 0, 1, &modelVBuf, &off);
+            vkCmdBindVertexBuffers(f.cb, 0, 1, &modelVBuf, &off2);
             vkCmdBindIndexBuffer(f.cb, modelIBuf, 0, VK_INDEX_TYPE_UINT16);
 
             for(auto it = expEffects.begin(); it != expEffects.end(); ) {
@@ -1873,7 +1869,7 @@ namespace app {
             //    vkCmdDrawIndexed(f.cb, modelIndexCount2, 1, 0, 0, 0);
             //}
 
-            vkCmdBindVertexBuffers(f.cb, 0, 1, &modelVBuf3, &off);
+            vkCmdBindVertexBuffers(f.cb, 0, 1, &modelVBuf3, &off2);
             vkCmdBindIndexBuffer(f.cb, modelIBuf3, 0, VK_INDEX_TYPE_UINT16);
             Mat4 modelMat22 = mat4_translate(10, -5.f, 0); // place it in world
             Mat4 mvp012 = mat4_mul(proj, mat4_mul(mat4_mul(view, modelMat22), mat4_mul(mat4_scale(5.f, 5.f, 5.f), mat4_mul(mat4_mul(mat4_rotate_y(0), mat4_rotate_z(0)), mat4_scale(0.05f, 0.05f, 0.05f)))));
