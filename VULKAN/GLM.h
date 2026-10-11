@@ -207,7 +207,40 @@ static const Vertex VERTICES4[] = {
     {{-0.5f,-0.5f,-0.5f},{colour3.x,colour3.y,colour3.z}}, {{ 0.5f,-0.5f,-0.5f},{colour3.x,colour3.y,colour3.z}},
     {{ 0.5f,-0.5f, 0.5f},{colour3.x,colour3.y,colour3.z}}, {{-0.5f,-0.5f, 0.5f},{colour3.x,colour3.y,colour3.z}},
 };
+std::vector<Vertex> makeCubeVertices(Vec3 color)
+{
+    return {
+        {{-0.5f,-0.5f, 0.5f}, {color.x,color.y,color.z}},
+        {{ 0.5f,-0.5f, 0.5f}, {color.x,color.y,color.z}},
+        {{ 0.5f, 0.5f, 0.5f}, {color.x,color.y,color.z}},
+        {{-0.5f, 0.5f, 0.5f}, {color.x,color.y,color.z}},
 
+        {{ 0.5f,-0.5f,-0.5f}, {color.x,color.y,color.z}},
+        {{-0.5f,-0.5f,-0.5f}, {color.x,color.y,color.z}},
+        {{-0.5f, 0.5f,-0.5f}, {color.x,color.y,color.z}},
+        {{ 0.5f, 0.5f,-0.5f}, {color.x,color.y,color.z}},
+
+        {{-0.5f,-0.5f,-0.5f}, {color.x,color.y,color.z}},
+        {{-0.5f,-0.5f, 0.5f}, {color.x,color.y,color.z}},
+        {{-0.5f, 0.5f, 0.5f}, {color.x,color.y,color.z}},
+        {{-0.5f, 0.5f,-0.5f}, {color.x,color.y,color.z}},
+
+        {{ 0.5f,-0.5f, 0.5f}, {color.x,color.y,color.z}},
+        {{ 0.5f,-0.5f,-0.5f}, {color.x,color.y,color.z}},
+        {{ 0.5f, 0.5f,-0.5f}, {color.x,color.y,color.z}},
+        {{ 0.5f, 0.5f, 0.5f}, {color.x,color.y,color.z}},
+
+        {{-0.5f, 0.5f, 0.5f}, {color.x,color.y,color.z}},
+        {{ 0.5f, 0.5f, 0.5f}, {color.x,color.y,color.z}},
+        {{ 0.5f, 0.5f,-0.5f}, {color.x,color.y,color.z}},
+        {{-0.5f, 0.5f,-0.5f}, {color.x,color.y,color.z}},
+
+        {{-0.5f,-0.5f,-0.5f}, {color.x,color.y,color.z}},
+        {{ 0.5f,-0.5f,-0.5f}, {color.x,color.y,color.z}},
+        {{ 0.5f,-0.5f, 0.5f}, {color.x,color.y,color.z}},
+        {{-0.5f,-0.5f, 0.5f}, {color.x,color.y,color.z}}
+    };
+}
 static const uint16_t INDICES[] = {
      0, 1, 2,  2, 3, 0,   // front
      4, 5, 6,  6, 7, 4,   // back

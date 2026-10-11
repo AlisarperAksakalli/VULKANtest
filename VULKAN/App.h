@@ -90,6 +90,7 @@ namespace app {
 		Vec3 position;
 		btQuaternion rotation;
 		Vec3 size;
+        Vec3 color;
 		btRigidBody* body = nullptr;
     };
     struct PhysicsCleanupContext {
@@ -253,6 +254,7 @@ namespace app {
         std::vector<PhysicsCube> physicsCubes;
 		std::vector<ExpEffect> expEffects;
         std::vector<btRigidBody*> cubeBodies;
+        std::vector<CubeGpuMesh> cubeMeshes;
         std::vector<std::pair<btRigidBody*, float>> projectileTimers;
 
         SDL_AudioSpec wavSpec;
@@ -380,7 +382,7 @@ namespace app {
 
         btRigidBody* groundBody = new btRigidBody(groundCI);
         world->addRigidBody(groundBody);
-		buildDatas.push_back({ { 50,35,50 },{ 0,0,0 },{ 100,100,2 } });
+		buildDatas.push_back({ { 50,35,50 },{ 0,0,0 },{ 100,100,2 }, { 0,0.5,0.5 } });
         /*btCollisionShape* wallShape2 =
             new btBoxShape(btVector3(1.0f, 50.0f, 50.f));
         btTransform wallTransform2;
@@ -402,9 +404,12 @@ namespace app {
 
         btRigidBody* wallBody2 = new btRigidBody(wallCI2);
         world->addRigidBody(wallBody2);*/
-		buildDatas.push_back({ { 100,35,1 },{ 0,0,0 },{ 2,100,100 } });
+		buildDatas.push_back({ { 100,35,1 },{ 0,0,0 },{ 2,100,100 }, { 0,0.8,0 } });
         //buildDatas.push_back({ { 150,35,1 },{ 0,45,45},{1,50,50}});
         for (auto it = buildDatas.begin(); it != buildDatas.end(); ++it) {
+            cubeMeshes.push_back(createColoredCube(
+                device, physDev, cmdPool, graphicsQueue,
+                { it->color.x, it->color.y, it->color.z }));
             btCollisionShape* wallShape2 =
                 new btBoxShape(btVector3(it->size.x * 0.5f, it->size.y * 0.5f, it->size.z * 0.5f));
             btTransform wallTransform2;
@@ -1769,21 +1774,55 @@ namespace app {
             }
             vkCmdBindPipeline(f.cb, VK_PIPELINE_BIND_POINT_GRAPHICS, swap.pipeline);
 
-            vkCmdBindVertexBuffers(f.cb, 0, 1, &vBuf, &off2);   // bind once
-            vkCmdBindIndexBuffer(f.cb, iBuf, 0, VK_INDEX_TYPE_UINT16);
+            
 
             // --- Cube 1: center, rotating ---
-            for(auto it = buildDatas.begin(); it != buildDatas.end(); ++it) {
-                auto& buildData = *it;
-                Mat4 model1 = mat4_mul(mat4_translate(buildData.position.x, buildData.position.y, buildData.position.z),
-                    mat4_mul(mat4_from_quaternion(buildData.rotation),
-                        mat4_scale(buildData.size.x, buildData.size.y, buildData.size.z)));  // <-- innermost
-                Mat4 mvp1 = mat4_mul(proj, mat4_mul(view, model1)); //mat4_setRotate(buildData.rotation.x(), buildData.rotation.y(), buildData.rotation.z())
-                vkCmdPushConstants(f.cb, swap.pipelineLayout,
-                    VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(Mat4), &mvp1);
-                vkCmdDrawIndexed(f.cb, INDEX_COUNT, 1, 0, 0, 0);
-			}
+            vkCmdBindIndexBuffer(
+                f.cb, iBuf, 0, VK_INDEX_TYPE_UINT16
+            );
 
+            for (size_t i = 0; i < buildDatas.size(); ++i) {
+                auto& buildData = buildDatas[i];
+                auto& mesh = cubeMeshes[i];
+
+                VkDeviceSize offset = 0;
+
+                vkCmdBindVertexBuffers(
+                    f.cb, 0, 1, &mesh.vertexBuffer, &offset
+                );
+
+                Mat4 model1 = mat4_mul(
+                    mat4_translate(
+                        buildData.position.x,
+                        buildData.position.y,
+                        buildData.position.z
+                    ),
+                    mat4_mul(
+                        mat4_from_quaternion(buildData.rotation),
+                        mat4_scale(
+                            buildData.size.x,
+                            buildData.size.y,
+                            buildData.size.z
+                        )
+                    )
+                );
+
+                Mat4 mvp1 = mat4_mul(
+                    proj, mat4_mul(view, model1)
+                );
+
+                vkCmdPushConstants(
+                    f.cb, swap.pipelineLayout,
+                    VK_SHADER_STAGE_VERTEX_BIT,
+                    0, sizeof(Mat4), &mvp1
+                );
+
+                vkCmdDrawIndexed(
+                    f.cb, INDEX_COUNT, 1, 0, 0, 0
+                );
+            }
+            vkCmdBindVertexBuffers(f.cb, 0, 1, &vBuf, &off2);   // bind once
+            vkCmdBindIndexBuffer(f.cb, iBuf, 0, VK_INDEX_TYPE_UINT16);
 
             // --- Cube 2: offset right, different rotation ---
             Mat4 model2 = mat4_mul(mat4_translate(2.0f, 0.f, 0.f),
@@ -2261,6 +2300,11 @@ namespace app {
         for (auto it = buildDatas.begin(); it != buildDatas.end(); ++it) {
 			DestroyBody(world, it->body);
         }
+        for (auto& mesh : cubeMeshes) {
+            destroyCubeMesh(device, mesh);
+        }
+
+        cubeMeshes.clear();
         PhysicsCleanupContext cleanupCtx{
             world, solver, dispatcher, config, broadphase,
              &cubeBodies, physicsCubes,

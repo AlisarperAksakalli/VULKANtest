@@ -634,6 +634,59 @@ namespace init {
         
         VK_CHECK(vkCreateCommandPool(device, &cpCI, nullptr, &cmdPool));
     }
+    struct CubeGpuMesh {
+        VkBuffer vertexBuffer = VK_NULL_HANDLE;
+        VkDeviceMemory vertexMemory = VK_NULL_HANDLE;
+        Vec3 color{};
+    };
+    void destroyCubeMesh(
+        VkDevice device,
+        CubeGpuMesh& mesh)
+    {
+        if (mesh.vertexBuffer != VK_NULL_HANDLE) {
+            vkDestroyBuffer(device, mesh.vertexBuffer, nullptr);
+            mesh.vertexBuffer = VK_NULL_HANDLE;
+        }
+
+        if (mesh.vertexMemory != VK_NULL_HANDLE) {
+            vkFreeMemory(device, mesh.vertexMemory, nullptr);
+            mesh.vertexMemory = VK_NULL_HANDLE;
+        }
+    }
+    CubeGpuMesh createColoredCube(
+        VkDevice device,
+        VkPhysicalDevice physDev,
+        VkCommandPool cmdPool,
+        VkQueue graphicsQueue,
+        Vec3 color)
+    {
+        // Generate vertices using your existing function.
+        std::vector<Vertex> vertices = makeCubeVertices(color);
+
+        CubeGpuMesh mesh{};
+        mesh.color = color;
+
+        VkDeviceSize bytes =
+            vertices.size() * sizeof(Vertex);
+
+        create_buffer(
+            device, physDev, bytes,
+            VK_BUFFER_USAGE_VERTEX_BUFFER_BIT |
+            VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+            VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+            mesh.vertexBuffer,
+            mesh.vertexMemory
+        );
+
+        upload_buffer(
+            device, physDev, cmdPool, graphicsQueue,
+            mesh.vertexBuffer,
+            vertices.data(),
+            bytes
+        );
+
+        return mesh;
+    }
     
 	void vertexCreate(VkDevice device, VkPhysicalDevice physDev, VkCommandPool cmdPool, VkQueue graphicsQueue) {
         
