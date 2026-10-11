@@ -380,7 +380,7 @@ namespace app {
 
         btRigidBody* groundBody = new btRigidBody(groundCI);
         world->addRigidBody(groundBody);
-		buildDatas.push_back({ { 50,35,50 },{ 0,0,0 },{ 50,50,1 } });
+		buildDatas.push_back({ { 50,35,50 },{ 0,0,0 },{ 100,100,2 } });
         /*btCollisionShape* wallShape2 =
             new btBoxShape(btVector3(1.0f, 50.0f, 50.f));
         btTransform wallTransform2;
@@ -402,11 +402,11 @@ namespace app {
 
         btRigidBody* wallBody2 = new btRigidBody(wallCI2);
         world->addRigidBody(wallBody2);*/
-		buildDatas.push_back({ { 100,35,1 },{ 0,0,0 },{ 1,50,50 } });
+		buildDatas.push_back({ { 100,35,1 },{ 0,0,0 },{ 2,100,100 } });
         //buildDatas.push_back({ { 150,35,1 },{ 0,45,45},{1,50,50}});
         for (auto it = buildDatas.begin(); it != buildDatas.end(); ++it) {
             btCollisionShape* wallShape2 =
-                new btBoxShape(btVector3(it->size.x, it->size.y, it->size.z));
+                new btBoxShape(btVector3(it->size.x * 0.5f, it->size.y * 0.5f, it->size.z * 0.5f));
             btTransform wallTransform2;
             wallTransform2.setIdentity();
             wallTransform2.setOrigin(btVector3(it->position.x, it->position.y, it->position.z));
@@ -1777,7 +1777,7 @@ namespace app {
                 auto& buildData = *it;
                 Mat4 model1 = mat4_mul(mat4_translate(buildData.position.x, buildData.position.y, buildData.position.z),
                     mat4_mul(mat4_from_quaternion(buildData.rotation),
-                        mat4_scale(buildData.size.x * 2, buildData.size.y * 2, buildData.size.z * 2)));  // <-- innermost
+                        mat4_scale(buildData.size.x, buildData.size.y, buildData.size.z)));  // <-- innermost
                 Mat4 mvp1 = mat4_mul(proj, mat4_mul(view, model1)); //mat4_setRotate(buildData.rotation.x(), buildData.rotation.y(), buildData.rotation.z())
                 vkCmdPushConstants(f.cb, swap.pipelineLayout,
                     VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(Mat4), &mvp1);
