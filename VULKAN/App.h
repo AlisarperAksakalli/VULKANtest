@@ -1965,6 +1965,25 @@ namespace app {
             ImGui::PopStyleColor();
 
             ImGui::End();
+            if (stunTimer > 0.0f)
+            {
+                float alpha;
+
+                if (stunTimer > 2.5f)
+                {
+                    alpha = 225.0f; // Fully opaque
+                }
+                else
+                {
+                    alpha = (stunTimer / 2.5f) * 225.0f;
+                }
+
+                ImGui::GetForegroundDrawList()->AddRectFilled(
+                    ImVec2(0, 0),
+                    ImGui::GetIO().DisplaySize,
+                    IM_COL32(255,0,0, (int)alpha)
+                );
+            }
             
             
             ImGui::SetNextWindowPos(ImVec2(10, 700), ImGuiCond_Always);
