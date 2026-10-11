@@ -88,8 +88,9 @@ namespace app {
     };
     struct buildData {
 		Vec3 position;
-		Vec3 rotation;
+		btQuaternion rotation;
 		Vec3 size;
+		btRigidBody* body = nullptr;
     };
     struct PhysicsCleanupContext {
         btDiscreteDynamicsWorld* world;
@@ -103,8 +104,6 @@ namespace app {
 
         btRigidBody* playerBody;
         btRigidBody* groundBody;
-        btRigidBody* wallBody;
-        btRigidBody* wallBody2;
 
         btRigidBody** ragdollBody;   
     };
@@ -191,8 +190,6 @@ namespace app {
         }
 
         DestroyBody(ctx.world, ctx.playerBody);
-        DestroyBody(ctx.world, ctx.wallBody2);
-        DestroyBody(ctx.world, ctx.wallBody);
         DestroyBody(ctx.world, ctx.groundBody);
 
         //pathfind::DestroyEnemy(ctx.world, *ctx.enemy);
@@ -203,6 +200,7 @@ namespace app {
         delete ctx.config;
         delete ctx.broadphase;
     }
+    
 	int run() {
         if (initSDL() != 42) return 1;
         InitData initData;
@@ -382,30 +380,8 @@ namespace app {
 
         btRigidBody* groundBody = new btRigidBody(groundCI);
         world->addRigidBody(groundBody);
-		
-        btCollisionShape* wallShape =
-            new btBoxShape(btVector3(50.0f, 50.0f, 1.f));
-        btTransform wallTransform;
-        wallTransform.setIdentity();
-        wallTransform.setOrigin(btVector3(50, 35, 50));
-        btQuaternion rotations;
-        rotations.setEulerZYX(0.0f, 0.0f, 0.0f);
-
-        wallTransform.setRotation(rotations);
-        btDefaultMotionState* wallMotion =
-            new btDefaultMotionState(wallTransform);
-        btScalar mass5 = 0.0f;
-        btRigidBody::btRigidBodyConstructionInfo wallCI(
-            mass5,
-            wallMotion,
-            wallShape,
-            btVector3(0, 0, 0)
-        );
-
-        btRigidBody* wallBody = new btRigidBody(wallCI);
-        world->addRigidBody(wallBody);
 		buildDatas.push_back({ { 50,35,50 },{ 0,0,0 },{ 50,50,1 } });
-        btCollisionShape* wallShape2 =
+        /*btCollisionShape* wallShape2 =
             new btBoxShape(btVector3(1.0f, 50.0f, 50.f));
         btTransform wallTransform2;
         wallTransform2.setIdentity();
@@ -425,8 +401,30 @@ namespace app {
         );
 
         btRigidBody* wallBody2 = new btRigidBody(wallCI2);
-        world->addRigidBody(wallBody2);
+        world->addRigidBody(wallBody2);*/
 		buildDatas.push_back({ { 100,35,1 },{ 0,0,0 },{ 1,50,50 } });
+        buildDatas.push_back({ { 150,35,1 },{ 0,45,45},{1,50,50}});
+        for (auto it = buildDatas.begin(); it != buildDatas.end(); ++it) {
+            btCollisionShape* wallShape2 =
+                new btBoxShape(btVector3(it->size.x, it->size.y, it->size.z));
+            btTransform wallTransform2;
+            wallTransform2.setIdentity();
+            wallTransform2.setOrigin(btVector3(it->position.x, it->position.y, it->position.z));
+            wallTransform2.setRotation(it->rotation);
+            btDefaultMotionState* wallMotion2 =
+                new btDefaultMotionState(wallTransform2);
+            btScalar mass52 = 0.0f;
+            btRigidBody::btRigidBodyConstructionInfo wallCI2(
+                mass52,
+                wallMotion2,
+                wallShape2,
+                btVector3(0, 0, 0)
+            );
+
+            btRigidBody* wallBody2 = new btRigidBody(wallCI2);
+			it->body = wallBody2;
+            world->addRigidBody(wallBody2);
+        }
         pathfind::BuildNavGrid(); 
         btCollisionShape* playerShape =
             new btCapsuleShape(0.5f, 2.5f);
@@ -1778,9 +1776,9 @@ namespace app {
             for(auto it = buildDatas.begin(); it != buildDatas.end(); ++it) {
                 auto& buildData = *it;
                 Mat4 model1 = mat4_mul(mat4_translate(buildData.position.x, buildData.position.y, buildData.position.z),
-                    mat4_mul(mat4_setRotate(0, 0, 0),
+                    mat4_mul(mat4_from_quaternion(buildData.rotation),
                         mat4_scale(buildData.size.x * 2, buildData.size.y * 2, buildData.size.z * 2)));  // <-- innermost
-                Mat4 mvp1 = mat4_mul(proj, mat4_mul(view, model1));
+                Mat4 mvp1 = mat4_mul(proj, mat4_mul(view, model1)); //mat4_setRotate(buildData.rotation.x(), buildData.rotation.y(), buildData.rotation.z())
                 vkCmdPushConstants(f.cb, swap.pipelineLayout,
                     VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(Mat4), &mvp1);
                 vkCmdDrawIndexed(f.cb, INDEX_COUNT, 1, 0, 0, 0);
@@ -2241,10 +2239,13 @@ namespace app {
         for(auto it = enemies.begin(); it != enemies.end(); ++it) {
 			pathfind::DestroyEnemy(world, *it);
 		}
+        for (auto it = buildDatas.begin(); it != buildDatas.end(); ++it) {
+			DestroyBody(world, it->body);
+        }
         PhysicsCleanupContext cleanupCtx{
             world, solver, dispatcher, config, broadphase,
              &cubeBodies, physicsCubes,
-            playerBody, groundBody, wallBody, wallBody2,
+            playerBody, groundBody,
             &ragdollBody
         };
         CleanupPhysics(cleanupCtx);
