@@ -403,7 +403,7 @@ namespace app {
         btRigidBody* wallBody2 = new btRigidBody(wallCI2);
         world->addRigidBody(wallBody2);*/
 		buildDatas.push_back({ { 100,35,1 },{ 0,0,0 },{ 1,50,50 } });
-        buildDatas.push_back({ { 150,35,1 },{ 0,45,45},{1,50,50}});
+        //buildDatas.push_back({ { 150,35,1 },{ 0,45,45},{1,50,50}});
         for (auto it = buildDatas.begin(); it != buildDatas.end(); ++it) {
             btCollisionShape* wallShape2 =
                 new btBoxShape(btVector3(it->size.x, it->size.y, it->size.z));
