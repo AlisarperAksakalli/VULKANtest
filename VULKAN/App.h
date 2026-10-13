@@ -404,7 +404,7 @@ namespace app {
 
         btRigidBody* wallBody2 = new btRigidBody(wallCI2);
         world->addRigidBody(wallBody2);*/
-		buildDatas.push_back({ { 100,35,1 },{ 0,0,0 },{ 2,100,100 }, { 0,0.8,0 } });
+		buildDatas.push_back({ { 100,35,1 },{ 0,0,0 },{ 2,100,100 }, { 0,0.8f,0 } });
         //buildDatas.push_back({ { 150,35,1 },{ 0,45,45},{1,50,50}});
         for (auto it = buildDatas.begin(); it != buildDatas.end(); ++it) {
             cubeMeshes.push_back(createColoredCube(
