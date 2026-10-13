@@ -886,8 +886,15 @@ namespace app {
                 position.z = pos.z();
             }
             for (auto enemy = enemies.begin(); enemy != enemies.end(); ++enemy) {
+                enemy->body->setActivationState(DISABLE_DEACTIVATION);
                 if (enemy->alive) {
-                    pathfind::UpdateEnemyAI((*enemy), position, playerBody, deltaTime, world);
+                    if (health > 0) {
+                        pathfind::UpdateEnemyAI((*enemy), position, playerBody, deltaTime, world);
+                    }
+                    else {
+                        pathfind::UpdateEnemyAI((*enemy), enemy->position, playerBody, deltaTime, world);
+                    }
+                    
                 }
                 if (enemy->alive && enemy->throwReady && enemy->knockbackTime <= 0.f) {
 
