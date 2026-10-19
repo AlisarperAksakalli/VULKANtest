@@ -3,6 +3,7 @@
 #include "cgltf.h"
 #include <random>
 #include <iostream>
+#include <numbers>
 // ---------------------------------------------------------------------------
 // Math helpers (column-major, right-handed, Vulkan NDC)
 // ---------------------------------------------------------------------------
@@ -27,7 +28,7 @@ static Vec4 mat4_mul_vec4(const Mat4& m, float x, float y, float z, float w)
     };
 }
 
-static float radians(float deg) { return deg * (3.14159265f / 180.f); }
+static float radians(float deg) { return deg * (static_cast<float>(std::numbers::pi) / 180.f); } //3.14159265f
 static Mat4 mat4_identity() {
     Mat4 r{};
     r.m[0] = r.m[5] = r.m[10] = r.m[15] = 1.f;
