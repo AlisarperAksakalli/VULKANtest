@@ -11,6 +11,13 @@
 #include <algorithm>
 #include <btBulletDynamicsCommon.h>
 #include "GLM.h"
+struct buildData {
+    Vec3 position;
+    btQuaternion rotation;
+    Vec3 size;
+    Vec3 color;
+    btRigidBody* body = nullptr;
+};
 
 namespace pathfind {
 
@@ -63,10 +70,13 @@ namespace pathfind {
                 if (InBounds(gx, gz)) g_blocked[CellIndex(gx, gz)] = true;
     }
 
-    inline void BuildNavGrid() {
+    inline void BuildNavGrid(const std::vector<buildData>& buildDatas) {
         g_blocked.assign(GRID_W * GRID_H, false);
-        AddStaticObstacleAABB({ 50.f, 35.f, 50.f }, { 50.f, 50.f, 1.f });
-        AddStaticObstacleAABB({ 100.f, 35.f, 1.f }, { 1.f, 50.f, 50.f });
+        for (auto it = buildDatas.begin(); it != buildDatas.end(); ++it) {
+            AddStaticObstacleAABB(it->position, { it->size.x * 0.5f, it->size.y * 0.5f, it->size.z * 0.5f });
+        }
+        /*AddStaticObstacleAABB({ 50.f, 35.f, 50.f }, { 50.f, 50.f, 1.f });
+        AddStaticObstacleAABB({ 100.f, 35.f, 1.f }, { 1.f, 50.f, 50.f });*/
         // Add more obstacles here:
         // AddStaticObstacleAABB({ centerX, centerY, centerZ }, { halfX, halfY, halfZ });
     }

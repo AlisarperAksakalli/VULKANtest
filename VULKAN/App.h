@@ -86,13 +86,7 @@ namespace app {
 
         return total / maxValue;
     };
-    struct buildData {
-		Vec3 position;
-		btQuaternion rotation;
-		Vec3 size;
-        Vec3 color;
-		btRigidBody* body = nullptr;
-    };
+    
     struct PhysicsCleanupContext {
         btDiscreteDynamicsWorld* world;
         btSequentialImpulseConstraintSolver* solver;
@@ -383,6 +377,7 @@ namespace app {
         btRigidBody* groundBody = new btRigidBody(groundCI);
         world->addRigidBody(groundBody);
 		buildDatas.push_back({ { 50,35,50 },{ 0,0,0 },{ 100,100,2 }, { 0,0.5,0.5 } });
+		buildDatas.push_back({ { 30, 5, -30 },{ 0,0,0 },{ 20,20,20 }, { 1,0,0 } });
         /*btCollisionShape* wallShape2 =
             new btBoxShape(btVector3(1.0f, 50.0f, 50.f));
         btTransform wallTransform2;
@@ -430,7 +425,7 @@ namespace app {
 			it->body = wallBody2;
             world->addRigidBody(wallBody2);
         }
-        pathfind::BuildNavGrid(); 
+        pathfind::BuildNavGrid(buildDatas); 
         btCollisionShape* playerShape =
             new btCapsuleShape(0.5f, 2.5f);
         btTransform playerStart;
