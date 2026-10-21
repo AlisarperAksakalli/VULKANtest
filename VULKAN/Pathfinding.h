@@ -73,7 +73,7 @@ namespace pathfind {
     inline void BuildNavGrid(const std::vector<buildData>& buildDatas) {
         g_blocked.assign(GRID_W * GRID_H, false);
         for (auto it = buildDatas.begin(); it != buildDatas.end(); ++it) {
-            AddStaticObstacleAABB(it->position, { (it->size.x * 0.5f), (it->size.y * 0.5f), (it->size.z * 0.5f) });
+            AddStaticObstacleAABB(it->position, { (it->size.x * 0.5f) - 0.5f, (it->size.y * 0.5f) - 0.5f, (it->size.z * 0.5f) - 0.5f });
         }
         /*AddStaticObstacleAABB({ 50.f, 35.f, 50.f }, { 50.f, 50.f, 1.f });
         AddStaticObstacleAABB({ 100.f, 35.f, 1.f }, { 1.f, 50.f, 50.f });*/
