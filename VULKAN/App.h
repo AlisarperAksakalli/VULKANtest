@@ -895,62 +895,72 @@ namespace app {
 
                     bool los = HasLineOfSight(world, enemy->body, playerBody, enemy->position, position);
                     if (los) {
-                        enemy->throwReady = false;
-                        // Aim direction (already normalized at this point)
-                        float dx = position.x - enemy->position.x;
-                        float dy = position.y - enemy->position.y;
-                        float dz = position.z - enemy->position.z;
-                        float len = sqrtf(dx * dx + dy * dy + dz * dz);
-                        if (len > 0.0001f) { dx /= len; dy /= len; dz /= len; }
+                        if (enemy->shootWaitTime <= 0.f) {
+                            enemy->throwReady = false;
+                            enemy->shootWaitTime = 0.2f;
+                            // Aim direction (already normalized at this point)
+                            float dx = position.x - enemy->position.x;
+                            float dy = position.y - enemy->position.y;
+                            float dz = position.z - enemy->position.z;
+                            float len = sqrtf(dx * dx + dy * dy + dz * dz);
+                            if (len > 0.0001f) { dx /= len; dy /= len; dz /= len; }
 
-                        float offset = 1.5f;
-                        if(enemy->isTnt) {
-                            offset = 2.5f;
-						}
-                        Vec3 spawnPos = {
-                            enemy->position.x + dx * offset,
-                            enemy->position.y + dy * offset,
-                            enemy->position.z + dz * offset
-                        };
+                            float offset = 1.5f;
+                            if (enemy->isTnt) {
+                                offset = 2.5f;
+                            }
+                            Vec3 spawnPos = {
+                                enemy->position.x + dx * offset,
+                                enemy->position.y + dy * offset,
+                                enemy->position.z + dz * offset
+                            };
 
-                        // Derive yaw and pitch from the throw direction - same math the enemy
-                        // uses to face the player, just applied to the projectile's transform
-                        float projYaw = atan2f(dx, dz);
-                        float projPitch = asinf(std::clamp(dy, -1.0f, 1.0f));
+                            // Derive yaw and pitch from the throw direction - same math the enemy
+                            // uses to face the player, just applied to the projectile's transform
+                            float projYaw = atan2f(dx, dz);
+                            float projPitch = asinf(std::clamp(dy, -1.0f, 1.0f));
 
-                        btQuaternion projRot;
-                        projRot.setEulerZYX(0.f, projYaw, -projPitch); // ZYX matches your other cube rotations
+                            btQuaternion projRot;
+                            projRot.setEulerZYX(0.f, projYaw, -projPitch); // ZYX matches your other cube rotations
 
-                        btQuaternion projRotPC(0, 0, 0, 1); // neutral for the physicsCubes entry - actual rotation lives on the body
-                        physicsCubes.push_back({ spawnPos, projRotPC, { 1.f, 1.f, 1.f }, 1.f });
-                        auto& pc = physicsCubes.back();
+                            btQuaternion projRotPC(0, 0, 0, 1); // neutral for the physicsCubes entry - actual rotation lives on the body
+                            physicsCubes.push_back({ spawnPos, projRotPC, { 1.f, 1.f, 1.f }, 1.f });
+                            auto& pc = physicsCubes.back();
 
-                        btCollisionShape* shape = new btBoxShape(btVector3(0.5f, 0.5f, 0.5f));
-                        btTransform pt;
-                        pt.setIdentity();
-                        pt.setOrigin(btVector3(spawnPos.x, spawnPos.y, spawnPos.z));
-                        pt.setRotation(projRot); // <-- this is the only line that actually changes
-                        btVector3 inertia(0, 0, 0);
-                        shape->calculateLocalInertia(1.0f, inertia);
-                        btDefaultMotionState* motion = new btDefaultMotionState(pt);
-                        btRigidBody::btRigidBodyConstructionInfo ci(1.0f, motion, shape, inertia);
-                        btRigidBody* proj = new btRigidBody(ci);
-                        enemy->throwSpeed = static_cast<float>(distance3D(static_cast<double>(position.x), static_cast<double>(position.y), static_cast<double>(position.z), static_cast<double>(enemy->position.x), static_cast<double>(enemy->position.y), static_cast<double>(enemy->position.z)) * 3.2f);     // launch speed (already default)
-                        proj->setLinearVelocity(btVector3(dx * enemy->throwSpeed, dy * enemy->throwSpeed + 3.0f, dz * enemy->throwSpeed));
-                        proj->setActivationState(DISABLE_DEACTIVATION);
-                        proj->setCcdMotionThreshold(1e-7f);   // Enable CCD
-                        proj->setCcdSweptSphereRadius(0.2f);  // Approximate radius of the object
-                        if (!enemy->isTnt) {
-                            proj->setUserPointer((void*)(uintptr_t)4);
+                            btCollisionShape* shape = new btBoxShape(btVector3(0.5f, 0.5f, 0.5f));
+                            btTransform pt;
+                            pt.setIdentity();
+                            pt.setOrigin(btVector3(spawnPos.x, spawnPos.y, spawnPos.z));
+                            pt.setRotation(projRot); // <-- this is the only line that actually changes
+                            btVector3 inertia(0, 0, 0);
+                            shape->calculateLocalInertia(1.0f, inertia);
+                            btDefaultMotionState* motion = new btDefaultMotionState(pt);
+                            btRigidBody::btRigidBodyConstructionInfo ci(1.0f, motion, shape, inertia);
+                            btRigidBody* proj = new btRigidBody(ci);
+                            enemy->throwSpeed = static_cast<float>(distance3D(static_cast<double>(position.x), static_cast<double>(position.y), static_cast<double>(position.z), static_cast<double>(enemy->position.x), static_cast<double>(enemy->position.y), static_cast<double>(enemy->position.z)) * 3.2f);     // launch speed (already default)
+                            proj->setLinearVelocity(btVector3(dx * enemy->throwSpeed, dy * enemy->throwSpeed + 3.0f, dz * enemy->throwSpeed));
+                            proj->setActivationState(DISABLE_DEACTIVATION);
+                            proj->setCcdMotionThreshold(1e-7f);   // Enable CCD
+                            proj->setCcdSweptSphereRadius(0.2f);  // Approximate radius of the object
+                            if (!enemy->isTnt) {
+                                proj->setUserPointer((void*)(uintptr_t)4);
+                            }
+                            else {
+                                proj->setUserPointer((void*)(uintptr_t)6);
+                            }
+
+                            world->addRigidBody(proj);
+                            pc.cubeBody = proj;
+                            cubeBodies.push_back(proj);
+                            projectileTimers.push_back({ proj, 0.f });
                         }
                         else {
-							proj->setUserPointer((void*)(uintptr_t)6);
+							enemy->shootWaitTime -= deltaTime;
                         }
                         
-                        world->addRigidBody(proj);
-                        pc.cubeBody = proj;
-                        cubeBodies.push_back(proj);
-                        projectileTimers.push_back({ proj, 0.f });
+                    }
+                    else {
+						enemy->shootWaitTime = 0.2f;
                     }
 
 
