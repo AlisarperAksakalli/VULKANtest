@@ -897,7 +897,7 @@ namespace app {
                     if (los) {
                         if (enemy->shootWaitTime <= 0.f) {
                             enemy->throwReady = false;
-                            enemy->shootWaitTime = 0.2f;
+                            enemy->shootWaitTime = 0.35f;
                             // Aim direction (already normalized at this point)
                             float dx = position.x - enemy->position.x;
                             float dy = position.y - enemy->position.y;
@@ -960,7 +960,7 @@ namespace app {
                         
                     }
                     else {
-						enemy->shootWaitTime = 0.2f;
+						enemy->shootWaitTime = 0.35f;
                     }
 
 
@@ -1860,7 +1860,7 @@ namespace app {
                         mat4_translate(enemy.position.x, enemy.position.y, enemy.position.z),
                         mat4_mul(
                             mat4_mul(mat4_rotate_y(enemy.yaw), mat4_rotate_x(0)),
-                            mat4_scale(1.f, 5.f, 1.f)
+                            mat4_scale(0.8f, 5.f, 0.8f)
                         )
                     );
                     Mat4 enemyMvp = mat4_mul(proj, mat4_mul(view, enemyModel));

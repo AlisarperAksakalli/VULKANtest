@@ -73,7 +73,7 @@ namespace pathfind {
     inline void BuildNavGrid(const std::vector<buildData>& buildDatas) {
         g_blocked.assign(GRID_W * GRID_H, false);
         for (auto it = buildDatas.begin(); it != buildDatas.end(); ++it) {
-            AddStaticObstacleAABB(it->position, { (it->size.x * 0.5f) - 0.5f, (it->size.y * 0.5f) - 0.5f, (it->size.z * 0.5f) - 0.5f });
+            AddStaticObstacleAABB(it->position, { (it->size.x * 0.5f) - 0.51f, (it->size.y * 0.5f) - 0.51f, (it->size.z * 0.5f) - 0.51f });
         }
         /*AddStaticObstacleAABB({ 50.f, 35.f, 50.f }, { 50.f, 50.f, 1.f });
         AddStaticObstacleAABB({ 100.f, 35.f, 1.f }, { 1.f, 50.f, 50.f });*/
@@ -198,7 +198,7 @@ namespace pathfind {
         float waypointReachDist = 0.75f;
         float deathRespawnTimer;
         float knockbackTime = 0.0f;
-        float shootWaitTime = 0.2f;
+        float shootWaitTime = 0.35f;
 
         float yaw = 0.f;
         float pitch = 0.f;
