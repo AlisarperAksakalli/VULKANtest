@@ -562,7 +562,7 @@ namespace app {
                     pitch -= ev.motion.yrel * 0.002f;  // inverted Y feels natural
 
                     // Clamp pitch so you can't flip upside down
-                    pitch = std::clamp(pitch, -1.5f, 1.5f);
+                    pitch = std::clamp(pitch, -1.55f, 1.55f); //1.5
                 }
                 if (ev.type == SDL_EVENT_QUIT) running = false;
 
