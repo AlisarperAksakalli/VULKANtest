@@ -378,6 +378,7 @@ namespace app {
         world->addRigidBody(groundBody);
 		buildDatas.push_back({ { 50,35,50 },{ 0,0,0 },{ 100,100,2 }, { 0,0.5,0.5 } });
 		buildDatas.push_back({ { 30, 5, -30 },{ 0,0,0 },{ 20,20,20 }, { 1,0,0 } });
+        buildDatas.push_back({ { 30, 5, 0 },{ radians(80),0,0},{20,20,20}, {0,1,0}});
         /*btCollisionShape* wallShape2 =
             new btBoxShape(btVector3(1.0f, 50.0f, 50.f));
         btTransform wallTransform2;
@@ -1345,7 +1346,7 @@ namespace app {
                 );
 
                 btRigidBody* cubeBody = new btRigidBody(cubeCI);
-                cubeBody->setLinearVelocity(btVector3(dirX * 35.f, dirY * 35.f, dirZ * 35.f)); // shoot forward
+                cubeBody->setLinearVelocity(btVector3(dirX * 50.f, dirY * 50.f, dirZ * 50.f)); // shoot forward
                 if (!explosive) {
                     cubeBody->setUserPointer((void*)(uintptr_t)3); // mark as "wall" cube for collision logic
                 }
