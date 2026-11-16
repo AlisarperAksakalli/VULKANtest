@@ -225,7 +225,7 @@ namespace pathfind {
         Enemy e;
         e.position = startPos;
 
-        btCollisionShape* shape = new btCapsuleShape(0.2f, 2.5f);
+        btCollisionShape* shape = new btCapsuleShape(0.2f, 3.5f);
         btTransform t;
         t.setIdentity();
         t.setOrigin(btVector3(startPos.x, startPos.y, startPos.z));

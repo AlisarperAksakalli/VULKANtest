@@ -1861,7 +1861,7 @@ namespace app {
                         mat4_translate(enemy.position.x, enemy.position.y, enemy.position.z),
                         mat4_mul(
                             mat4_mul(mat4_rotate_y(enemy.yaw), mat4_rotate_x(0)),
-                            mat4_scale(0.8f, 5.f, 0.8f)
+                            mat4_scale(0.8f, 3.5f, 0.8f)
                         )
                     );
                     Mat4 enemyMvp = mat4_mul(proj, mat4_mul(view, enemyModel));
