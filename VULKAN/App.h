@@ -219,6 +219,7 @@ namespace app {
         // Main loop
         // ------------------------------------------------------------------
         float stamina = 100.f;
+		float timeScale = 1.f;
 		int ammo = 10;
 		float animationTime = 0.f;
 		float animationTime2 = 1.f;
@@ -323,7 +324,10 @@ namespace app {
         float health = 100.f;
 		int healingPotions = 3;
 		float parryTime = 0.f;
+        float runsOnce = true;
 		float parryCooldown = 15.f;
+		float slowCooldown = 10.f;
+		float slowTime = 0.f;
         float lastHealth = health;
         PerlinNoise perlin(random_int(-10000, 10000));
         float yaw = 0.f;
@@ -518,7 +522,8 @@ namespace app {
         while (running) {
             SDL_Event ev;
             Uint64 currentTime = SDL_GetTicks();
-            float deltaTime = (currentTime - lastTime) / 1000.0f; // convert to seconds
+            float deltaTime = ((currentTime - lastTime) / 1000.0f) * timeScale;
+            float unscaledDeltaTime = (currentTime - lastTime) / 1000.0f; // convert to seconds
             lastTime = currentTime;
             btTransform trans;
             playerBody->getMotionState()->getWorldTransform(trans);
@@ -573,6 +578,10 @@ namespace app {
                 if (ev.type == SDL_EVENT_KEY_DOWN && ev.key.key == SDLK_B && parryCooldown >= 15.f && stunTimer <= 0.f) {
                     parryTime = 1.f;
                     parryCooldown = -1.f;
+                }
+                if (ev.type == SDL_EVENT_KEY_DOWN && ev.key.key == SDLK_Q && slowCooldown >= 10.f && stunTimer <= 0.f) {
+                    slowTime = 2.0f;
+                    slowCooldown = -2.0f;
                 }
                 if (ev.type == SDL_EVENT_KEY_DOWN && ev.key.key == SDLK_F && ammo < 10 && ammo != 0 && health > 0) {
 					currentCooldown = 0.f;
@@ -822,6 +831,18 @@ namespace app {
             else {
 				parryTime = 0.f;
             }
+            if (slowTime > 0.f) {
+                timeScale = 0.5f;
+				runsOnce = true;
+                slowTime -= deltaTime;
+            }
+            else {
+                if (runsOnce) {
+					timeScale = 1.f;
+					runsOnce = false;
+                }
+                slowTime = 0.f;
+            }
             
             if(parryCooldown < 15.f) {
                 parryCooldown += deltaTime;
@@ -829,7 +850,12 @@ namespace app {
             else {
 				parryCooldown = 15.f;
             }
-            
+            if (slowCooldown < 10.f) {
+                slowCooldown += deltaTime;
+            }
+            else {
+                slowCooldown = 10.f;
+            }
             btTransform t5;
 
 
@@ -2103,6 +2129,32 @@ namespace app {
                     ImGui::PushFont(bigFont);
                     ImGui::TextColored(ImVec4(0, 1, 0, 1), "PARRY READY");
 					ImGui::PopFont();
+                }
+            }
+
+            ImGui::End();
+            ImGui::SetNextWindowPos(ImVec2((float)swap.extent.width / 2, (float)swap.extent.height / 1.35f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+            ImGui::SetNextWindowBgAlpha(0.0f);
+            ImGui::Begin("SlowTime", nullptr,
+                ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs |
+                ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav |
+                ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoBackground
+            );
+            if (slowTime > 0.f) {
+                ImGui::PushFont(bigFont);
+                ImGui::TextColored(ImVec4(0, 1, 1, 1), "SLOWMOTION...");
+                ImGui::PopFont();
+            }
+            else {
+                if (slowCooldown < 10.f) {
+                    ImGui::PushFont(bigFont);
+                    ImGui::TextColored(ImVec4(1, 1, 0, 1), "SLOWMOTION COOLDOWN: %.0f/10", slowCooldown);
+                    ImGui::PopFont();
+                }
+                else {
+                    ImGui::PushFont(bigFont);
+                    ImGui::TextColored(ImVec4(0, 1, 0, 1), "SLOWMOTION READY");
+                    ImGui::PopFont();
                 }
             }
 
