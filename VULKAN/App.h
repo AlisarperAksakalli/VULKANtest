@@ -461,12 +461,12 @@ namespace app {
         btRigidBody* ragdollBody = nullptr;
         pathfind::Enemy enemy5 = pathfind::SpawnEnemy(world, Vec3{ 30.f, 8.f, 20.f });
         enemy5.canThrow = true;         // enable the ability
-        enemy5.throwInterval = 3.0f;   // throw every 3 seconds (already default)
+        enemy5.throwInterval = (static_cast<float>(random_int(100, 300)) / 100.0f);   // throw every 3 seconds (already default)
         enemy5.moveSpeed = 8.0f;
 		enemies.push_back(enemy5);
         pathfind::Enemy enemy6 = pathfind::SpawnEnemy(world, Vec3{ 15.f, 8.f, 15.f });
         enemy6.canThrow = true;         // enable the ability
-        enemy6.throwInterval = 5.0f;   // throw every 5 seconds
+        enemy6.throwInterval = (static_cast<float>(random_int(100, 500)) / 100.0f);   // throw every 5 seconds
         enemy6.isTnt = true;
         enemy6.moveSpeed = 8.0f;
         enemies.push_back(enemy6);
@@ -964,6 +964,13 @@ namespace app {
                             btDefaultMotionState* motion = new btDefaultMotionState(pt);
                             btRigidBody::btRigidBodyConstructionInfo ci(1.0f, motion, shape, inertia);
                             btRigidBody* proj = new btRigidBody(ci);
+                            if (enemy->isTnt) {
+                                enemy->throwInterval = static_cast<float>(random_int(100, 500) / 100.0f);
+                            }
+                            else {
+                                enemy->throwInterval = static_cast<float>(random_int(100, 300) / 100.0f);
+                            }
+                            
                             enemy->throwSpeed = static_cast<float>(distance3D(static_cast<double>(position.x), static_cast<double>(position.y), static_cast<double>(position.z), static_cast<double>(enemy->position.x), static_cast<double>(enemy->position.y), static_cast<double>(enemy->position.z)) * 3.2f);     // launch speed (already default)
                             proj->setLinearVelocity(btVector3(dx * enemy->throwSpeed, dy * enemy->throwSpeed + 3.0f, dz * enemy->throwSpeed));
                             proj->setActivationState(DISABLE_DEACTIVATION);
