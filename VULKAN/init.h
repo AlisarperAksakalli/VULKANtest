@@ -168,7 +168,7 @@ namespace init {
             presentModes.data()
         );
 
-        bool mailboxSupported = false;
+        /*bool mailboxSupported = false;
 
         for (VkPresentModeKHR mode : presentModes)
         {
@@ -181,7 +181,32 @@ namespace init {
         if (mailboxSupported)
             sci.presentMode = VK_PRESENT_MODE_MAILBOX_KHR;
         else
+            sci.presentMode = VK_PRESENT_MODE_FIFO_KHR;*/
+        auto supportsPresentMode = [&](VkPresentModeKHR desired) {
+            return std::find(
+                presentModes.begin(),
+                presentModes.end(),
+                desired
+            ) != presentModes.end();
+            };
+
+        if (supportsPresentMode(VK_PRESENT_MODE_MAILBOX_KHR))
+        {
+            sci.presentMode = VK_PRESENT_MODE_MAILBOX_KHR;
+        }
+        else if (supportsPresentMode(VK_PRESENT_MODE_IMMEDIATE_KHR))
+        {
+            sci.presentMode = VK_PRESENT_MODE_IMMEDIATE_KHR;
+        }
+        else if (supportsPresentMode(VK_PRESENT_MODE_FIFO_RELAXED_KHR))
+        {
+            sci.presentMode = VK_PRESENT_MODE_FIFO_RELAXED_KHR;
+        }
+        else
+        {
+            // Guaranteed Vulkan fallback
             sci.presentMode = VK_PRESENT_MODE_FIFO_KHR;
+        }
         sci.clipped = VK_TRUE;
         sci.oldSwapchain = old;
         VK_CHECK(vkCreateSwapchainKHR(device, &sci, nullptr, &swap.swapchain));

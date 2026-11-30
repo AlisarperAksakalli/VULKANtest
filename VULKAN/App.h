@@ -1975,7 +1975,6 @@ namespace app {
             ImGui::NewFrame();
 
             // Health - top left
-            ImGui::PushFont(normalFont);
             ImGui::SetNextWindowPos(ImVec2(1500, 10), ImGuiCond_Always);
             ImGui::SetNextWindowBgAlpha(0.0f);
             ImGui::Begin("Health", nullptr,
@@ -2105,7 +2104,6 @@ namespace app {
                 ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav |
                 ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoBackground
             );
-            ImGui::PopFont();
             if (isDead) {
                 ImGui::PushFont(bigFont);
                 ImGui::TextColored(ImVec4(1, 0, 0, 1), "YOU DIED");
@@ -2120,24 +2118,19 @@ namespace app {
                 ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav |
                 ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoBackground
             );
-            ImGui::PopFont();
+            ImGui::PushFont(bigFont);
             if (parryTime > 0.f) {
-                ImGui::PushFont(bigFont);
                 ImGui::TextColored(ImVec4(0, 1, 1, 1), "PARRYING...");
-                ImGui::PopFont();
             }
             else {
                 if(parryCooldown < 15.f) {
-                    ImGui::PushFont(bigFont);
                     ImGui::TextColored(ImVec4(1, 1, 0, 1), "PARRY COOLDOWN: %.0f/15", parryCooldown);
-                    ImGui::PopFont();
 				}
                 else {
-                    ImGui::PushFont(bigFont);
                     ImGui::TextColored(ImVec4(0, 1, 0, 1), "PARRY READY");
-					ImGui::PopFont();
                 }
             }
+            ImGui::PopFont();
 
             ImGui::End();
             ImGui::SetNextWindowPos(ImVec2((float)swap.extent.width / 2, (float)swap.extent.height / 1.35f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
@@ -2147,24 +2140,21 @@ namespace app {
                 ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav |
                 ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoBackground
             );
+            ImGui::PushFont(bigFont);
             if (slowTime > 0.f) {
-                ImGui::PushFont(bigFont);
+                
                 ImGui::TextColored(ImVec4(0, 1, 1, 1), "SLOWMOTION...");
-                ImGui::PopFont();
+                
             }
             else {
                 if (slowCooldown < 10.f) {
-                    ImGui::PushFont(bigFont);
                     ImGui::TextColored(ImVec4(1, 1, 0, 1), "SLOWMOTION COOLDOWN: %.0f/10", slowCooldown);
-                    ImGui::PopFont();
                 }
                 else {
-                    ImGui::PushFont(bigFont);
                     ImGui::TextColored(ImVec4(0, 1, 0, 1), "SLOWMOTION READY");
-                    ImGui::PopFont();
                 }
             }
-
+            ImGui::PopFont();
             ImGui::End();
             for (auto enemy = enemies.begin(); enemy != enemies.end(); ++enemy) {
                 if (enemy->alive) {
