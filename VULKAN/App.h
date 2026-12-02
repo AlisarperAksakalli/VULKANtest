@@ -225,6 +225,7 @@ namespace app {
 		float animationTime2 = 1.f;
 		float animationTime3 = 0.f;
 		float animationTime4 = 0.f;
+        float musicDt = 17.0f;
 		bool explosive = false;
 		float stunTimer = 0.f;
 		bool animationWait = false;
@@ -242,6 +243,7 @@ namespace app {
         //float deathRespawnTimer = 0.f;
         bool canEnemyRespawn = true;
         fov = GetFov();
+        float music = GetMusic();
         std::vector<SDL_AudioStream*> playingSounds;
         std::vector<Cube> cubes;
 		std::vector<pathfind::Enemy> enemies;
@@ -261,6 +263,18 @@ namespace app {
             &wavSpec,
             &wavData,
             &wavLen))
+        {
+            SDL_Log("%s", SDL_GetError());
+        }
+        SDL_AudioSpec wavSpec3;
+        Uint8* wavData3;
+        Uint32 wavLen3;
+
+        if (!SDL_LoadWAV(
+            "assets/sounds/music.wav",
+            &wavSpec3,
+            &wavData3,
+            &wavLen3))
         {
             SDL_Log("%s", SDL_GetError());
         }
@@ -306,12 +320,17 @@ namespace app {
         // TWO streams
         SDL_AudioStream* stream =
             SDL_CreateAudioStream(&wavSpec, nullptr);
+        SDL_AudioStream* stream2 =
+            SDL_CreateAudioStream(&wavSpec3, nullptr);
 
         
 
 
         // Bind both streams to the SAME device
         SDL_BindAudioStream(audioDevice, stream);
+        SDL_BindAudioStream(audioDevice, stream2);
+		SDL_SetAudioStreamGain(stream2, music);
+        
         physicsCubes.push_back({ { 0,10,0 },btQuaternion(0,0,0,1),{ 1.f,1.f,1.f },1.f });
         physicsCubes.push_back({ { 0,20,0 },btQuaternion(0,0,0,1),{ 1.f,1.f,1.f },1.f });
         physicsCubes.push_back({ { 0,5,10 },btQuaternion(0,0,0,1),{ 1.f,1.f,1.f },1.f });
@@ -472,7 +491,10 @@ namespace app {
         enemies.push_back(enemy6);
         bool isDead = false;
         float timeForJump = 0.f;
-
+        bool shutOff = false;
+        if (music <= 0) {
+			shutOff = true;
+        }
         // Helper to spawn ragdoll
         auto spawnRagdoll = [&]() {
             btCollisionShape* shape = new btBoxShape(btVector3(0.5f, 0.5f, 0.5f));
@@ -571,7 +593,15 @@ namespace app {
                     pitch = std::clamp(pitch, -1.55f, 1.55f); //1.5
                 }
                 if (ev.type == SDL_EVENT_QUIT) running = false;
-
+				if (ev.type == SDL_EVENT_KEY_DOWN && ev.key.key == SDLK_V) {
+                    if (shutOff) {
+                        SDL_SetAudioStreamGain(stream2, 1.0f);
+                    }
+                    else {
+                        SDL_SetAudioStreamGain(stream2, 0.0f);
+                    }
+                    shutOff = !shutOff;
+				}
                 if (ev.type == SDL_EVENT_KEY_DOWN && ev.key.key == SDLK_Z) {
                     canEnemyRespawn = !canEnemyRespawn;
                 }
@@ -1348,6 +1378,16 @@ namespace app {
                 lastHealth = health;
 
 
+            }
+			if (musicDt >= 17.0f) {
+				musicDt = 0.f;
+                SDL_PutAudioStreamData(stream2,
+                    wavData3,
+                    wavLen3);
+                SDL_FlushAudioStream(stream2);
+			}
+            else {
+				musicDt += unscaledDeltaTime;
             }
             if (buttons & SDL_BUTTON_MASK(SDL_BUTTON_LEFT) && currentCooldown >= cooldown && !isDead && ammo > 0 && animationTime >= 1.0f && stunTimer <= 0.f) {
                 animationWait = false;
@@ -2350,6 +2390,8 @@ namespace app {
         // ------------------------------------------------------------------
         SDL_free(wavData);
         SDL_DestroyAudioStream(stream);
+        SDL_free(wavData3);
+        SDL_DestroyAudioStream(stream2);
 		
 		expEffects.clear();
         CleanupAudio(audioDevice, explosionData);

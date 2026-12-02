@@ -976,7 +976,7 @@ namespace init {
             return;
         }
 
-        file << "fov:90\n";
+        file << "fov:90\nmusic:1";
 
         file.close();
 
@@ -991,7 +991,52 @@ namespace init {
             createDefaultConfig();
         }
     }
+    float GetMusic() {
+        ensureConfigExists();
+        std::ifstream file(configPath);
 
+        if (!file.is_open())
+        {
+            std::cerr << "Failed to open config.txt\n";
+            return 90.f;
+        }
+        std::string line;
+        std::string key;
+        float music;
+        bool foundMusic = false;
+
+        // Reads: fov:120
+        while (std::getline(file, line))
+        {
+            // Look for the exact keyword "fov:"
+            if (line.rfind("music:", 0) == 0)
+            {
+                foundMusic = true;
+
+                std::string value = line.substr(6);
+
+                try
+                {
+                    if (std::stof(value) > 0) {
+                        music = 1.0f;
+                    }
+                    else {
+						music = 0.0f;
+                    }
+                }
+                catch (...)
+                {
+                    std::cerr << "Music value doesn't contain a valid number. "
+                        << "Using default 1.\n";
+                    music = 1.0f;
+                }
+            }
+        }
+
+        std::cout << "MUSIC: " << music << '\n';
+
+        return static_cast<float>(music);
+    }
     float GetFov() {
 		ensureConfigExists();
         std::ifstream file(configPath);
@@ -1005,6 +1050,7 @@ namespace init {
         std::string key;
         float fov;
         bool foundFov = false;
+        
 
         // Reads: fov:120
         while (std::getline(file, line))
