@@ -1384,7 +1384,7 @@ namespace app {
                 SDL_PutAudioStreamData(stream2,
                     wavData3,
                     wavLen3);
-                SDL_FlushAudioStream(stream2);
+                
 			}
             else {
 				musicDt += unscaledDeltaTime;
