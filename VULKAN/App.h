@@ -2065,11 +2065,6 @@ namespace app {
                     ImVec4(0.8f, 0.1f, 0.1f, 1.0f)
                 );
             }
-           /* ImGui::PushStyleColor(
-                ImGuiCol_PlotHistogram,
-                ImVec4(0.1f, 0.8f, 0.1f, 1.0f)
-            );*/
-
             ImGui::ProgressBar(
                 healthPercent,
                 ImVec2(300.0f, 25.0f),
