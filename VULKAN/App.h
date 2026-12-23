@@ -785,7 +785,7 @@ namespace app {
             up.x /= lener;
             up.y /= lener;
             up.z /= lener;
-            currentCooldown += deltaTime;
+            currentCooldown += unscaledDeltaTime;
 
             const bool* keys = SDL_GetKeyboardState(NULL);
             bool moving = false;
@@ -1656,11 +1656,11 @@ namespace app {
                 float verticalOffset5 = -55.5f * 0.01f;
                 Mat4 modelMat2 = mat4_translate(position.x + dirX * 0.6f - right.x * horizontalOffset5 + up.x * verticalOffset5, position.y + dirY * 0.6f - right.y * horizontalOffset5 + up.y * verticalOffset5, position.z + dirZ * 0.6f - right.z * horizontalOffset5 + up.z * verticalOffset5); // place it in world
                 if(currentCooldown < cooldown  && !animationWait && animationTime3 < 1.0f && animationTime4 >= 1.f) {
-					animationTime3 += deltaTime * 6.f;
+					animationTime3 += unscaledDeltaTime * 6.f;
                     modelMat2 = mat4_translate(position.x + dirX * (0.6f - (0.3f * animationTime3)) - right.x * horizontalOffset5 + up.x * verticalOffset5, position.y + dirY * (0.6f - (0.3f * animationTime3)) - right.y * horizontalOffset5 + up.y * verticalOffset5, position.z + dirZ * (0.6f - (0.3f * animationTime3)) - right.z * horizontalOffset5 + up.z * verticalOffset5); // place it in world
 				}
                 if (currentCooldown < cooldown&& !animationWait && animationTime3 >= 1.0f && animationTime4 > 0.f) {
-                    animationTime4 -= deltaTime * 6.f;
+                    animationTime4 -= unscaledDeltaTime * 6.f;
 					modelMat2 = mat4_translate(position.x + dirX * (0.6f - (0.3f * animationTime4)) - right.x * horizontalOffset5 + up.x * verticalOffset5, position.y + dirY * (0.6f - (0.3f * animationTime4)) - right.y * horizontalOffset5 + up.y * verticalOffset5, position.z + dirZ * (0.6f - (0.3f * animationTime4)) - right.z * horizontalOffset5 + up.z * verticalOffset5); // place it in world
                 }
                 if(currentCooldown >= cooldown - 0.1f && ammo > 0 && !animationWait) {
